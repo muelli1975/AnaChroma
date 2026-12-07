@@ -10,9 +10,9 @@ import urllib.request
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "13.59"
-SOURCE = ("Image-ExifTool-13.59.tar.gz", "668ea3acececb7235fbd0f4900e72d5f12c9b07e5c778fd36cb1e9b5828fd65a")
-WINDOWS = ("exiftool-13.59_64.zip", "44b512b25af500724ba579d0a53c8fc5851628b692dd5e5d94ae4a15c2cba9ec")
+VERSION = "13.66"
+SOURCE = ("Image-ExifTool-13.66.tar.gz", "be9c8de50a16c122b19737d3793db9c4b8846aaaa6443f75ad358e3b405e3acc")
+WINDOWS = ("exiftool-13.66_64.zip", "b9c8cefa6884698f645bca9f676596c9f06840b25261f43f32dd2b823856788c")
 
 
 def download(name, digest):
@@ -64,7 +64,7 @@ def main():
     shutil.copy2(source, notices / SOURCE[0])
     manifest = {"version": VERSION, "source_sha256": SOURCE[1],
                 "windows_sha256": WINDOWS[1] if sys.platform == "win32" else None,
-                "checksums_url": "https://exiftool.org/checksums-13.59.txt",
+                "checksums_url": "https://exiftool.org/checksums-13.66.txt",
                 "requires_system_perl": sys.platform != "win32"}
     (notices / "BUILD_INFO.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
     print("Prepared official ExifTool " + VERSION + " with original support files and license/source distribution.")
