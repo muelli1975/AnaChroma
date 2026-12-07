@@ -150,22 +150,43 @@ class AnaChromaApp(ctk.CTk):
         ctk.CTkLabel(frame, text=text, font=(FONT_FAMILY, 16, "bold"), anchor="w").pack(fill="x", padx=12, pady=(8, 4))
         return frame
 
+    def _sidebar_separator(self, parent, row):
+        # A native frame keeps the 1 px rule visible under Tk scaling.
+        separator = tk.Frame(parent, height=1, bg=BORDER, bd=0, highlightthickness=0)
+        separator.grid(row=row, column=0, columnspan=2, sticky="ew", padx=20)
+        separator.grid_propagate(False)
+        return separator
+
     def _build(self):
         self.grid_columnconfigure(1, weight=1)
         self.grid_rowconfigure(0, weight=1)
-        side = ctk.CTkFrame(self, width=338, fg_color=SECONDARY_BG, corner_radius=0)
-        side.grid(row=0, column=0, sticky="ns")
-        sidebar = ctk.CTkScrollableFrame(side, width=310, fg_color=SECONDARY_BG, corner_radius=0)
-        sidebar.pack(fill="both", expand=True)
-        heading = ctk.CTkFrame(sidebar, fg_color="transparent")
-        heading.pack(fill="x", padx=12, pady=(12, 0))
-        ctk.CTkLabel(heading, text="AnaChroma", font=(FONT_FAMILY, 26, "bold"), text_color=GOLD_HOVER).pack(side="left")
-        self.language_menu = ctk.CTkOptionMenu(heading, values=["Deutsch", "English"], width=94,
+        self.sidebar_container = ctk.CTkFrame(self, width=338, fg_color=SECONDARY_BG, corner_radius=0)
+        self.sidebar_container.grid(row=0, column=0, sticky="nsw")
+        self.sidebar_container.grid_propagate(False)
+        self.sidebar_container.grid_columnconfigure(0, weight=1)
+        self.sidebar_container.grid_rowconfigure(1, weight=1)
+
+        self.sidebar_header = ctk.CTkFrame(self.sidebar_container, fg_color=SECONDARY_BG, corner_radius=0)
+        self.sidebar_header.grid(row=0, column=0, sticky="ew")
+        self.sidebar_header.grid_columnconfigure(0, weight=1)
+        ctk.CTkLabel(self.sidebar_header, text="AnaChroma", font=(FONT_FAMILY, 26, "bold"),
+                     text_color=GOLD_HOVER, anchor="w").grid(
+            row=0, column=0, sticky="ew", padx=(20, 8), pady=(20, 2))
+        self.language_menu = ctk.CTkOptionMenu(self.sidebar_header, values=["Deutsch", "English"], width=92,
                                               command=self._language_changed)
-        self.language_menu.pack(side="right")
+        self.language_menu.grid(row=0, column=1, sticky="e", padx=(0, 20), pady=(20, 2))
         self.language_menu.set("English" if self.language == "en" else "Deutsch")
-        ctk.CTkLabel(sidebar, text="Hochwertige Anaglyphen aus SBS-Bildern", text_color=MUTED, wraplength=285, justify="left")\
-            .pack(anchor="w", padx=12, pady=(0, 8))
+        ctk.CTkLabel(self.sidebar_header, text="Hochwertige Anaglyphen aus SBS-Bildern", text_color=MUTED,
+                     font=(FONT_FAMILY, 14), anchor="w", wraplength=298, justify="left").grid(
+            row=1, column=0, columnspan=2, sticky="ew", padx=20, pady=(0, 14))
+        self.header_separator = self._sidebar_separator(self.sidebar_header, 2)
+
+        self.sidebar = ctk.CTkScrollableFrame(
+            self.sidebar_container, width=310, fg_color=SECONDARY_BG, corner_radius=0,
+            scrollbar_button_color=BORDER, scrollbar_button_hover_color=HOVER_BG,
+        )
+        self.sidebar.grid(row=1, column=0, sticky="nsew")
+        sidebar = self.sidebar
         entry = self._section(sidebar, "Eingabe")
         load_row = ctk.CTkFrame(entry, fg_color="transparent")
         load_row.pack(fill="x", padx=12, pady=4)
@@ -220,7 +241,13 @@ class AnaChromaApp(ctk.CTk):
         ctk.CTkLabel(size_row, text="px").pack(side="left", padx=8)
         self.size_anchor = ctk.CTkFrame(methods, height=6, fg_color="transparent")
         self.size_anchor.pack(fill="x")
-        jobs = self._section(side, "Verarbeitung")
+        self.sidebar_bottom = ctk.CTkFrame(self.sidebar_container, fg_color=SECONDARY_BG, corner_radius=0)
+        self.sidebar_bottom.grid(row=2, column=0, sticky="ew")
+        self.sidebar_bottom.grid_columnconfigure(0, weight=1)
+        self.status_separator = self._sidebar_separator(self.sidebar_bottom, 0)
+        job_controls = ctk.CTkFrame(self.sidebar_bottom, fg_color="transparent")
+        job_controls.grid(row=1, column=0, sticky="ew")
+        jobs = self._section(job_controls, "Verarbeitung")
         export_row = ctk.CTkFrame(jobs, fg_color="transparent")
         export_row.pack(fill="x", padx=12, pady=(0, 4))
         self.export_summary = ctk.CTkLabel(export_row, text="", anchor="w", justify="left", wraplength=175)
