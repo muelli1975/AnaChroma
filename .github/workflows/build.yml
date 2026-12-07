@@ -49,7 +49,7 @@ jobs:
         run: python scripts/build_cielab.py
       - name: Prepare complete official ExifTool distribution
         run: python scripts/prepare_exiftool.py
-      - name: Compare with AnaglyphBatch 1.0 CIELab executable
+      - name: Compare with recorded AnaglyphBatch 1.0 CIELab output
         if: runner.os == 'Windows'
         run: python scripts/compare_cielab.py
       - name: Test with virtual display and reference tools
