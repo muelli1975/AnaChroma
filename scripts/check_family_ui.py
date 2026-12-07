@@ -91,6 +91,13 @@ with tempfile.TemporaryDirectory() as directory:
             set_busy = app._set_busy
         try:
             assert app.title() == app_name + (" 1.0" if app_name == "AnaChroma" else " 1.2")
+            if app_name == "AnaChroma":
+                with patch.object(app, "navigate") as navigate:
+                    app.preview_label.event_generate("<MouseWheel>", delta=120)
+                    app.preview_label.event_generate("<Button-4>")
+                    app.preview_label.event_generate("<Button-5>")
+                    app.update()
+                    navigate.assert_not_called()
             for scale in (1., 1.5):
                 ctk.set_widget_scaling(scale)
                 ctk.set_window_scaling(scale)

@@ -277,8 +277,6 @@ class AnaChromaApp(ctk.CTk):
                                       font=(FONT_FAMILY, 13), borderwidth=0, highlightthickness=0)
         self.preview_label.grid(row=0, column=0, sticky="nsew", padx=12, pady=12)
         self.preview_panel.bind("<Configure>", self._preview_resize)
-        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
-            self.preview_label.bind(sequence, self._wheel)
         nav = ctk.CTkFrame(right, fg_color="transparent")
         nav.grid(row=3, column=0, sticky="ew", pady=10)
         self.previous_button = self._button(nav, "Vorheriges Bild", lambda: self.navigate(-1), width=150)
@@ -508,16 +506,6 @@ class AnaChromaApp(ctk.CTk):
         if event.keysym in mapping:
             self.navigate(mapping[event.keysym])
             return "break"
-
-    def _wheel(self, event):
-        if getattr(event, "num", None) in (4, 5):
-            delta = -1 if event.num == 4 else 1
-        else:
-            if not event.delta:
-                return "break"
-            delta = -1 if event.delta > 0 else 1
-        self.navigate(delta)
-        return "break"
 
     def request_preview(self):
         path = self.preview_path()
