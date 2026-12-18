@@ -38,6 +38,9 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
+      - name: Check dark modal dialogs on Windows
+        if: runner.os == 'Windows'
+        run: python tests/test_app_dialogs.py
           cache: pip
           cache-dependency-path: requirements-build.txt
       - name: Install pinned build dependencies
@@ -158,9 +161,9 @@ jobs:
           gh release upload "$tag" "${files[@]/#/artifacts/}" artifacts/SHA256SUMS.txt --clobber
           gh release edit "$tag" --draft=false --latest
 
-  publish-title-bar-update:
+  publish-dialog-update:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Refresh AnaChroma 1.0 title bars'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Refresh AnaChroma 1.1 application dialogs'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -171,10 +174,10 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          pattern: AnaChroma_1.0_*
+          pattern: AnaChroma_1.1_*
           path: release-files
           merge-multiple: true
-      - name: Update the existing release with the checked Windows and macOS packages
+      - name: Update the release with the verified platform packages
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python scripts/publish_title_bar_update.py --root release-files --config .github/title-bar-update.json
+        run: python scripts/publish_title_bar_update.py --root release-files --config .github/dialog-update.json
