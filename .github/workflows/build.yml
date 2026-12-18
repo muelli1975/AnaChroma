@@ -156,7 +156,7 @@ jobs:
             test "$(gh release view "$tag" --json isDraft --jq '.isDraft')" = true
             test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" --jq '.object.sha')" = "$GITHUB_SHA"
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --draft --title 'AnaChroma 1.1' --notes-file RELEASE_NOTES_1.1.md
+            gh release create "$tag" --target "$GITHUB_SHA" --draft --title 'AnaChroma 1.1' --notes-file docs/releases/1.1.md
           fi
           gh release upload "$tag" "${files[@]/#/artifacts/}" artifacts/SHA256SUMS.txt --clobber
           gh release edit "$tag" --draft=false --latest
