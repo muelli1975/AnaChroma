@@ -4,7 +4,7 @@ from dataclasses import replace
 import math
 import tkinter as tk
 from tkinter import font as tkfont
-from tkinter import messagebox
+from anachroma import app_dialogs as messagebox
 import customtkinter as ctk
 
 from .matrices import BUILTINS, MAX_SAFE_VALUE, Method
@@ -341,7 +341,7 @@ class PresetEditor(ctk.CTkToplevel):
         self.destroy()
 
     def delete(self):
-        if messagebox.askyesno(self.app.t("Eigenes Verfahren löschen"), self.app.t(f"„{self.base.name}“ löschen?"), parent=self):
+        if messagebox.askyesno(self.app.t("Eigenes Verfahren löschen"), self.app.t(f"„{self.base.name}“ löschen?"), parent=self, language=self.app.language, action=('Löschen', 'Delete')):
             try:
                 self.app.delete_custom(self.base.id)
             except (ValueError, OSError) as exc:

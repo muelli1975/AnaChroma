@@ -4,7 +4,8 @@ from queue import Empty, Queue
 from threading import Event, Thread
 import subprocess
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import filedialog
+from anachroma import app_dialogs as messagebox
 import customtkinter as ctk
 from PIL import Image, ImageTk
 
