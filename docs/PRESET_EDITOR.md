@@ -4,11 +4,11 @@ Der Menüpunkt **Eigenes Verfahren anlegen…** öffnet zwei 3×3-Matrizen mit Z
 
 ## Matrixwerte verstehen und übernehmen
 
-Die **Spalten** sind die Eingangsfarben Rot/Grün/Blau des jeweiligen Halbbilds, die **Zeilen** die ausgegebenen Farben. Beispiel: Zeile „Ausgabe Rot“, Spalte „Eingang Grün“ bestimmt den Beitrag des grünen Eingangskanals zum roten Ausgabekanal. Je eine Matrix gehört zum linken und rechten Auge.
+Die **Spalten** sind die Eingangsfarben Rot/Grün/Blau des jeweiligen Halbbilds, die **Zeilen** die ausgegebenen Farben. Beispiel: Zeile „Ausgabe Rot“, Spalte „Eingang Grün“ bestimmt den Beitrag des grünen Eingangskanals zum roten Ausgabekanal. Für das linke und das rechte Halbbild gibt es jeweils eine eigene Matrix.
 
 `0` bedeutet keinen Beitrag, `1` den unveränderten Beitrag. Negative Werte dienen unter anderem zur Farbkorrektur; Gewichte über 1 kommen in etablierten Anaglyphenmatrizen vor. Eine Zeilensumme von 1 wird nicht erzwungen.
 
-Die Felder zeigen **direkte Koeffizienten**, keine Prozentwerte. `0.4561` bzw. `0,4561` kann direkt eingetippt werden. Veröffentlichungen verwenden unterschiedliche Orientierungen: Bei einer transponierten Matrix müssen Zeilen und Spalten vor der Eingabe getauscht werden. Auch Augenreihenfolge und vorausgesetzter Farbraum gehören zur Rechenanleitung der Quelle.
+Die Felder zeigen **direkte Koeffizienten**, keine Prozentwerte. `0.4561` bzw. `0,4561` kann direkt eingetippt werden. Veröffentlichungen verwenden unterschiedliche Orientierungen: Bei einer transponierten Matrix müssen Zeilen und Spalten vor der Eingabe getauscht werden. Auch die Reihenfolge der Halbbilder und der vorausgesetzte Farbraum gehören zur Rechenanleitung der Quelle.
 
 | Einstellung | Neutralwert / Startbereich | Schritt und Grundlage |
 | --- | --- | --- |

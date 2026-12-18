@@ -15,7 +15,7 @@ AnaChroma konvertiert Full-SBS-Stereobilder in hochwertige Anaglyphen, mit autom
 3. Ausgabeordner und Größe wählen. Unter **Ausgabeverfahren** lassen sich mehrere Verfahren für die gleichzeitige Ausgabe auswählen.
 4. **Bild speichern** oder **Alle verarbeiten** starten. Bei Ordnern können Unterordner einbezogen werden.
 
-Unterstützt werden JPEG/JPG, PNG, TIFF/TIF, BMP und WebP. Full-SBS enthält zwei Halbbilder in voller Breite: links das linke Auge, rechts das rechte. EXIF-Orientation wird vor dem Teilen angewendet; das ausgerichtete Bild muss eine gerade Breite haben.
+Unterstützt werden JPEG/JPG, PNG, TIFF/TIF, BMP und WebP. Bei Full-SBS stehen das linke und das rechte Halbbild in dieser Reihenfolge nebeneinander, jeweils in voller Breite. EXIF-Orientation wird vor dem Teilen angewendet; das ausgerichtete Bild muss eine gerade Breite haben.
 
 ## Verfahren und Vorschau
 
