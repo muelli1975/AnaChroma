@@ -57,6 +57,7 @@ jobs:
                           body += f"\n[Prüfsummen / Checksums]({asset['browser_download_url']}).\n"
               if before['body'].rstrip() == body.rstrip():
                   continue
+              assert api('releases/tags/' + tag)['body'] == before['body'], 'Concurrent release edit'
               subprocess.run(['gh', 'api', '--method', 'PATCH', f"repos/{repo}/releases/{identifier}", '--input', '-'], input=json.dumps({'body': body}), text=True, check=True, stdout=subprocess.DEVNULL)
               after = api('releases/tags/' + tag)
               assert after['body'] == body
