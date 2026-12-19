@@ -65,12 +65,15 @@ def patch(before, after):
         with zipfile.ZipFile(before) as inp, zipfile.ZipFile(after,'w',compression=zipfile.ZIP_DEFLATED) as result:
             result.comment=inp.comment
             for i in inp.infolist():
-                with result.open(copy.copy(i),'w',force_zip64=i.file_size>=2**31) as dest:
+                info=copy.copy(i)
+                with result.open(info,'w',force_zip64=i.file_size>=2**31) as dest:
                     if i.filename in changes:
                         dest.write(changes[i.filename])
                     else:
                         with inp.open(i) as src:
                             shutil.copyfileobj(src,dest,2**20)
+                # ZipFile supplies POSIX defaults when a Windows member has zero attributes.
+                info.external_attr=i.external_attr
             for name in sorted(changes.keys()-old.keys()):
                 result.writestr(name,changes[name])
     else:
