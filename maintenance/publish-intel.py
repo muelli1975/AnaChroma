@@ -29,7 +29,7 @@ def remove(asset):api('/releases/assets/'+str(asset['id']),'DELETE')
 r=release();old=assets(r)
 assert r['id']==plan['release_id'] and not r['draft'] and not r['immutable']
 assert {k:[a['id'],a['digest']] for k,a in old.items()}==plan['assets']
-oldbody=r['body']; assert hashlib.sha256(oldbody.encode()).hexdigest()==plan['old_body_hash']
+oldbody=r['body']; assert (oldbody.rstrip()==plan['notes'].rstrip() or hashlib.sha256(oldbody.encode()).hexdigest()==plan['old_body_hash'])
 run=api('/actions/runs/'+str(plan['run']));assert run['head_sha']==plan['commit'] and run['conclusion']=='success'
 subprocess.run(['gh','run','download',str(plan['run']),'--repo',repo,'--name',plan['artifact'],'--dir',str(root)],check=True)
 archive=root/plan['archive'];digest=filehash(archive);assert archive.stat().st_size>1000000
