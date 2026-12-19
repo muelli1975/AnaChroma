@@ -111,7 +111,7 @@ jobs:
           app="$work/AnaChroma"
           cd "$work"
           for binary in "$app/AnaChroma" "$app/AnaChroma.app/Contents/MacOS/AnaChroma" "$app/tools/cielab/cielab"; do
-            lipo -verify_arch x86_64 "$binary"
+            lipo "$binary" -verify_arch x86_64
           done
           codesign --verify --deep --strict "$app/AnaChroma.app"
           "$app/AnaChroma" --smoke-test
