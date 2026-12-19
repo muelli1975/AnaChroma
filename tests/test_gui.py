@@ -104,6 +104,7 @@ def test_exact_entry_slider_wheel_and_cancel(app):
     original=app.selected_method()
     app.create_custom();app.update()
     editor=app.editor
+    check_opening(editor, Path(__file__).resolve().parents[1] / "assets/anachroma.ico")
     untouched=editor.controls[0][0][1].get()
     cell=editor.controls[0][0][0]
     cell.var.set("0,456100123456")

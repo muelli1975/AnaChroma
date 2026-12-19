@@ -1,10 +1,11 @@
 """Small local checklist; preview selection and export selection are independent."""
 import tkinter as tk
 import customtkinter as ctk
+from .app_window import AppWindow
 from .theme import SECONDARY_BG, MUTED
 
 
-class ExportSelection(ctk.CTkToplevel):
+class ExportSelection(AppWindow):
     def __init__(self, app):
         super().__init__(app)
         self.app = app
@@ -36,6 +37,7 @@ class ExportSelection(ctk.CTkToplevel):
         self.apply_button = app._button(buttons, app.t("Übernehmen"), self.apply, primary=True, width=160)
         self.apply_button.pack(side="right", padx=4)
         self._state()
+        self.finish_opening()
         self.grab_set()
 
     def _state(self):

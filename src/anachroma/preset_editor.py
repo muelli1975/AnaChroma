@@ -6,6 +6,7 @@ import tkinter as tk
 from tkinter import font as tkfont
 from anachroma import app_dialogs as messagebox
 import customtkinter as ctk
+from .app_window import AppWindow
 
 from .matrices import BUILTINS, MAX_SAFE_VALUE, Method
 from .i18n import translate_widgets
@@ -137,7 +138,7 @@ class NumberControl(ctk.CTkFrame):
                                   button_color=GOLD_HOVER if enabled else DISABLED)
 
 
-class PresetEditor(ctk.CTkToplevel):
+class PresetEditor(AppWindow):
     def __init__(self, app, method: Method, existing=False):
         super().__init__(app)
         self.app = app
@@ -231,8 +232,12 @@ class PresetEditor(ctk.CTkToplevel):
         self.initializing = False
         self.translate_ui()
         self._changed()
-        self.schedule_number_fit()
-        self.lift_after = self.after(100, self.lift)
+        if getattr(self, "number_fit_after", None):
+            self.after_cancel(self.number_fit_after)
+        self.update_idletasks()
+        self._fit_number_fields()
+        self.finish_opening()
+        self.lift()
 
     def schedule_number_fit(self):
         if getattr(self, "number_fit_after", None):
@@ -270,8 +275,6 @@ class PresetEditor(ctk.CTkToplevel):
         if getattr(self, "number_fit_after", None):
             self.after_cancel(self.number_fit_after)
             self.number_fit_after = None
-        if hasattr(self, "lift_after"):
-            self.after_cancel(self.lift_after)
         super().destroy()
 
     def draft(self):
