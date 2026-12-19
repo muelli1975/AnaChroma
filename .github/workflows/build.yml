@@ -32,6 +32,8 @@ jobs:
             label: Windows_x64
           - os: macos-15
             label: macOS_AppleSilicon
+          - os: macos-15-intel
+            label: macOS_Intel
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -96,6 +98,25 @@ jobs:
       - name: Archive package (Linux/macOS)
         if: runner.os != 'Windows'
         run: tar -czf dist/AnaChroma_1.1_${{ matrix.label }}.tar.gz -C dist AnaChroma
+      - name: Test the extracted Intel package on Intel hardware
+        if: matrix.label == 'macOS_Intel'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(sysctl -n machdep.cpu.vendor)" = GenuineIntel
+          test "$(sysctl -in sysctl.proc_translated 2>/dev/null || true)" != 1
+          work="$(mktemp -d)"
+          tar -xzf "dist/AnaChroma_1.1_macOS_Intel.tar.gz" -C "$work"
+          app="$work/AnaChroma"
+          cd "$work"
+          for binary in "$app/AnaChroma" "$app/AnaChroma.app/Contents/MacOS/AnaChroma" "$app/tools/cielab/cielab"; do
+            lipo -verify_arch x86_64 "$binary"
+          done
+          codesign --verify --deep --strict "$app/AnaChroma.app"
+          "$app/AnaChroma" --smoke-test
+          "$app/AnaChroma.app/Contents/MacOS/AnaChroma" --smoke-test
+          python "$GITHUB_WORKSPACE/scripts/smoke_cielab.py" "$app/tools/cielab"
       - name: Upload development package
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -146,7 +167,7 @@ jobs:
           tag='v1.1'
           current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
           test "$current" = "$GITHUB_SHA"
-          files=('AnaChroma_1.1_Windows_x64.zip' 'AnaChroma_1.1_Linux_x64.tar.gz' 'AnaChroma_1.1_macOS_AppleSilicon.tar.gz')
+          files=('AnaChroma_1.1_Windows_x64.zip' 'AnaChroma_1.1_Linux_x64.tar.gz' 'AnaChroma_1.1_macOS_AppleSilicon.tar.gz' 'AnaChroma_1.1_macOS_Intel.tar.gz')
           (
             cd artifacts
             for file in "${files[@]}"; do test -s "$file"; done

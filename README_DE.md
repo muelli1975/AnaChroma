@@ -44,6 +44,7 @@ ExifTool übernimmt Metadaten ohne Original-Previews, Thumbnails und Orientation
 | Windows x64 | [AnaChroma_1.1_Windows_x64.zip](https://github.com/muelli1975/AnaChroma/releases/download/v1.1/AnaChroma_1.1_Windows_x64.zip) |
 | Linux x64 | [AnaChroma_1.1_Linux_x64.tar.gz](https://github.com/muelli1975/AnaChroma/releases/download/v1.1/AnaChroma_1.1_Linux_x64.tar.gz) |
 | macOS Apple Silicon | [AnaChroma_1.1_macOS_AppleSilicon.tar.gz](https://github.com/muelli1975/AnaChroma/releases/download/v1.1/AnaChroma_1.1_macOS_AppleSilicon.tar.gz) |
+| macOS Intel | [AnaChroma_1.1_macOS_Intel.tar.gz](https://github.com/muelli1975/AnaChroma/releases/download/v1.1/AnaChroma_1.1_macOS_Intel.tar.gz) |
 
 Das vollständige [Release-Paket](https://github.com/muelli1975/AnaChroma/releases) entpacken und AnaChroma starten. Die mitgelieferten Programmdateien und Tools zusammenhalten. Windows enthält die benötigten Laufzeitkomponenten; Linux/macOS brauchen für Quellcodebetrieb Tcl/Tk und für ExifTool System-Perl. macOS-Builds sind ad-hoc signiert und nicht notarisiert.
 

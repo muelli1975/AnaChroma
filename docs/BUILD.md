@@ -18,17 +18,17 @@ python scripts/smoke_cielab.py dist/AnaChroma/tools/cielab
 python scripts/smoke_build.py  # Linux: run this check under xvfb-run if needed.
 ```
 
-The output is `dist/AnaChroma`. Run `AnaChroma.exe` on Windows or `./AnaChroma` on Linux/macOS inside that folder. Keep `_internal` beside the executable. macOS packaging is currently a portable directory rather than a signed/notarized installer; PyInstaller also creates an app bundle locally, but the workflow archives the directory.
+The output is `dist/AnaChroma`. Run `AnaChroma.exe` on Windows or `./AnaChroma` on Linux/macOS inside that folder. Keep `_internal` beside the executable. The macOS archive includes the portable launcher and the ad-hoc-signed app bundle.
 
 `BUILD_INFO.json` records interpreter, platform, source commit and library versions. Primary build inputs are pinned; this is not a claim of byte-identical packages across machines. Source installs support Python 3.10+, while the pinned development build dependencies target Python 3.12.
 
 ## CI packages
 
-`.github/workflows/build.yml` tests and builds on Ubuntu 24.04, Windows Server 2022 and macOS 14. The Linux job installs FFmpeg, ExifTool and Xvfb **for validation**, including the real Batch-filter and GUI tests. Missing optional reference tools and an unavailable display are reported as test skips elsewhere. FFmpeg is never a production processing dependency.
+`.github/workflows/build.yml` tests and builds on Ubuntu 24.04, Windows Server 2022 and macOS 15 (Apple Silicon and Intel). The Linux job installs FFmpeg, ExifTool and Xvfb **for validation**, including the real Batch-filter and GUI tests. Missing optional reference tools and an unavailable display are reported as test skips elsewhere. FFmpeg is never a production processing dependency.
 
 Packages are downloadable as GitHub Actions artifacts after a successful run, retained for 14 days. Linux/macOS use a tar archive to preserve executable permissions; Windows uses ZIP. Branch builds are development artifacts. The v1.0 tag builds all platforms and publishes a release after every package passes its checks. The actions themselves are pinned by commit. After building, the workflow launches the actual packaged GUI with the bundled SBS example, checks the native CIELab executable including Unicode paths, and requires normal shutdown before uploading an artifact. Windows additionally compares lossless PNG pixels against the actual CIELab executable from AnaglyphBatch 1.0; a difference above 2/255 stops the job and produces a report artifact for investigation.
 
-macOS packages use Apple Silicon. Native Intel builds are not configured. Native desktop testing remains useful in addition to automated checks.
+The Intel package is built on an Intel Mac. CI extracts the release archive, verifies its x86_64 executables and app signature, then tests both launchers and the bundled CIELab tool.
 
 ## External tools
 
