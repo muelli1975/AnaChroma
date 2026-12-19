@@ -29,7 +29,10 @@ def user_dir() -> Path:
 
 def find_tool(name: str) -> Path | None:
     names = (f"{name}.exe", name) if sys.platform == "win32" else (name,)
-    for root in dict.fromkeys((app_dir(), resource_dir())):
+    roots = [app_dir(), resource_dir()]
+    if sys.platform == "darwin" and roots[0].name == "MacOS" and roots[0].parent.name == "Contents":
+        roots.insert(1, roots[0].parent / "Resources")
+    for root in dict.fromkeys(roots):
         for executable in names:
             for relative in (Path("tools") / executable, Path("tools") / name / executable):
                 candidate = root / relative
