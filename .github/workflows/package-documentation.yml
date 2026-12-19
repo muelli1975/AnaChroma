@@ -1,0 +1,35 @@
+name: Refresh documentation in existing release packages
+on:
+  push:
+    branches: [shared-title-bars]
+    paths: ['.github/workflows/package-documentation.yml', 'maintenance/package-plan.json', 'maintenance/repack.py', 'maintenance/publish.py']
+permissions:
+  contents: write
+concurrency:
+  group: anachroma-documentation-refresh
+  cancel-in-progress: false
+jobs:
+  packages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b5f1b5de8e5b7f7155ce93223b09f03a18408b5
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Update documentation and verify every archive member
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python maintenance/repack.py
+      - name: Stage, verify and replace release downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPDATE_SOURCE_SHA: 6b5f1b5de8e5b7f7155ce93223b09f03a18408b5
+        run: python maintenance/publish.py --root release-files --config maintenance/package-plan.json
