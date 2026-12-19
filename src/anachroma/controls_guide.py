@@ -1,4 +1,5 @@
 """Content-sized, non-blocking keyboard reference."""
+from .resources import resource_dir
 import tkinter as tk
 from tkinter import font, ttk
 from .theme import PANEL_BG, SECONDARY_BG, TEXT, GOLD_HOVER as GOLD_LIGHT, BORDER
@@ -114,7 +115,10 @@ def show_guide(parent, title, groups):
         return 'break'
     dialog = tk.Toplevel(parent, bg=PANEL_BG)
     dialog.withdraw()
+    dialog.attributes('-alpha', 0)
     dialog.transient(parent)
+    if dialog.tk.call('tk', 'windowingsystem') == 'win32':
+        dialog.iconbitmap(str(resource_dir() / 'assets/anachroma.ico'))
     dialog.title(title)
     heading_font = font.nametofont('TkDefaultFont').copy()
     heading_font.configure(size=17, weight='bold')
@@ -139,7 +143,11 @@ def show_guide(parent, title, groups):
         return 'break'
     dialog.bind('<Escape>', close)
     dialog.bind('<F1>', close)
+    # Geometry and scrollbar decisions need the mapped canvas dimensions.
+    # Keep the native window transparent until both are settled.
     dialog.deiconify()
+    dialog.update_idletasks()
+    dialog.attributes('-alpha', 1)
     dialog.focus_set()
     parent.controls_guide = dialog
     return 'break'

@@ -37,6 +37,7 @@ class AnaChromaApp(ctk.CTk):
         if icon.is_file():
             import sys
             if sys.platform == "win32":
+                self.iconbitmap(default=str(icon))
                 self.iconbitmap(str(icon))
             else:
                 with Image.open(icon) as source:

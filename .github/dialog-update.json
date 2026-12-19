@@ -2,13 +2,13 @@
   "repository": "muelli1975/AnaChroma",
   "tag": "v1.1",
   "branch": "main",
-  "previous_tag": "6b5f1b5de8e5b7f7155ce93223b09f03a18408b5",
+  "previous_tag": "9d7a33e3a045d6002b345400e338f49bccc14d6b",
   "release_id": 472086711,
   "assets": {
-    "AnaChroma_1.1_Linux_x64.tar.gz": "sha256:02b0449773679822e15ee5e275470ba9ea34944074d6b59df501a8b51dd5680d",
-    "AnaChroma_1.1_macOS_AppleSilicon.tar.gz": "sha256:4ead288bd295333f902e05b5611141533c493e13db056233c6774e3cf3f8dc31",
-    "AnaChroma_1.1_Windows_x64.zip": "sha256:feb2879f4bc839af9315cf4bcf930661f8c81db63216313862ee9f9b56e30e56",
-    "SHA256SUMS.txt": "sha256:f86e3bf2803c2d9e0ead73a23fa12d71ee0e31faffbe22d33c75bde9285f1e8f"
+    "AnaChroma_1.1_Linux_x64.tar.gz": "sha256:4e802f95e63b957bb89d6e032d145273cb0c8b44b7d3a3bf379c87162518cf88",
+    "AnaChroma_1.1_macOS_AppleSilicon.tar.gz": "sha256:e45a8f1ae917feca279464e532b0a27538f930b458eb85e4ab95e42888c256db",
+    "AnaChroma_1.1_Windows_x64.zip": "sha256:09e7c838c187def46b701711ec10b245f187bfaa70acac29270d824b9363320c",
+    "SHA256SUMS.txt": "sha256:7d832882dd7a291c7ee39e13ce801e6c1692aca27d4a62c315a64a936d4198de"
   },
   "replace": [
     "AnaChroma_1.1_Linux_x64.tar.gz",
