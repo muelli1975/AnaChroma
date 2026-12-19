@@ -117,6 +117,16 @@ jobs:
           "$app/AnaChroma" --smoke-test
           "$app/AnaChroma.app/Contents/MacOS/AnaChroma" --smoke-test
           python "$GITHUB_WORKSPACE/scripts/smoke_cielab.py" "$app/tools/cielab"
+      - name: Check sidebar and F1 in the extracted Windows package
+        if: runner.os == 'Windows'
+        run: python scripts/check_package_layout.py dist/AnaChroma_1.1_Windows_x64.zip AnaChroma 1.1
+      - name: Save Windows layout screenshots
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-layout
+          path: build/windows-layout/*.png
+          retention-days: 7
       - name: Upload development package
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

@@ -22,7 +22,7 @@ from .preset_editor import PresetEditor
 from .presets import load_presets, save_presets
 from .resources import app_dir, find_tool, resource_dir, user_dir
 from .settings import load_settings, save_settings
-from .theme import (APP_BG, BORDER, DISABLED, GOLD, GOLD_HOVER, MUTED, PANEL_BG, SECONDARY_BG,
+from .theme import (APP_BG, BORDER, DISABLED, GOLD, GOLD_HOVER, MUTED, SECONDARY_BG,
                     TEXT, HOVER_BG, FONT_FAMILY, PREVIEW_BG, configure_theme, preview_size, clear_preview)
 from .worker import PreviewWorker, run_jobs
 
@@ -155,15 +155,15 @@ class AnaChromaApp(ctk.CTk):
         )
 
     def _section(self, parent, text):
-        frame = ctk.CTkFrame(parent, fg_color=PANEL_BG, corner_radius=10)
-        frame.pack(fill="x", padx=6, pady=6)
-        ctk.CTkLabel(frame, text=text, font=(FONT_FAMILY, 16, "bold"), anchor="w").pack(fill="x", padx=12, pady=(8, 4))
+        frame = ctk.CTkFrame(parent, fg_color="transparent", corner_radius=0)
+        frame.pack(fill="x")
+        ctk.CTkLabel(frame, text=text, font=(FONT_FAMILY, 16, "bold"), anchor="w").pack(fill="x", padx=20, pady=(14, 8))
         return frame
 
     def _sidebar_separator(self, parent, row):
         # A native frame keeps the 1 px rule visible under Tk scaling.
         separator = tk.Frame(parent, height=1, bg=BORDER, bd=0, highlightthickness=0)
-        separator.grid(row=row, column=0, columnspan=2, sticky="ew", padx=20)
+        separator.grid(row=row, column=0, columnspan=2, sticky="ew", padx=round(parent._apply_widget_scaling(20)))
         separator.grid_propagate(False)
         return separator
 
@@ -199,7 +199,7 @@ class AnaChromaApp(ctk.CTk):
         sidebar = self.sidebar
         entry = self._section(sidebar, "Eingabe")
         load_row = ctk.CTkFrame(entry, fg_color="transparent")
-        load_row.pack(fill="x", padx=12, pady=4)
+        load_row.pack(fill="x", padx=20, pady=4)
         load_row.grid_columnconfigure((0, 1), weight=1)
         self.file_button = self._button(load_row, "Einzelbild…", self.open_file, width=120)
         self.file_button.grid(row=0, column=0, sticky="ew", padx=(0, 4))
@@ -207,38 +207,38 @@ class AnaChromaApp(ctk.CTk):
         self.folder_button.grid(row=0, column=1, sticky="ew", padx=(4, 0))
         self.input_label = ctk.CTkLabel(entry, text="Keine Bilder gewählt", anchor="w", justify="left",
                                        text_color=MUTED, wraplength=266)
-        self.input_label.pack(fill="x", padx=12, pady=4)
+        self.input_label.pack(fill="x", padx=20, pady=4)
         self.recursive_box = ctk.CTkCheckBox(entry, text="Unterordner mitverarbeiten", variable=self.recursive,
                                           fg_color=GOLD, command=self._recursive_changed)
-        self.recursive_box.pack(anchor="w", padx=12, pady=(8, 12))
+        self.recursive_box.pack(anchor="w", padx=20, pady=(8, 12))
         output = self._section(sidebar, "Ausgabe")
         self.output_checkbox = ctk.CTkCheckBox(output, text="Unterordner im Programmordner\nverwenden",
             variable=self.use_program_output, command=self._output_changed, fg_color=GOLD)
-        self.output_checkbox.pack(anchor="w", padx=12, pady=(0, 8))
+        self.output_checkbox.pack(anchor="w", padx=20, pady=(0, 8))
         self.custom_output_label = ctk.CTkLabel(output, text="Eigener Ausgabeordner", text_color=MUTED, anchor="w")
-        self.custom_output_label.pack(fill="x", padx=12, pady=(0, 3))
+        self.custom_output_label.pack(fill="x", padx=20, pady=(0, 3))
         self.output_button = self._button(output, "Auswählen", self.choose_output)
-        self.output_button.pack(fill="x", padx=12, pady=4)
+        self.output_button.pack(fill="x", padx=20, pady=4)
         self.output_label = ctk.CTkLabel(output, text="–", text_color=DISABLED,
                                        wraplength=270, justify="left", anchor="w")
-        self.output_label.pack(fill="x", padx=12, pady=4)
-        ctk.CTkLabel(output, text="Ausgabeziel", anchor="w").pack(fill="x", padx=12, pady=(4, 0))
+        self.output_label.pack(fill="x", padx=20, pady=4)
+        ctk.CTkLabel(output, text="Ausgabeziel", anchor="w").pack(fill="x", padx=20, pady=(4, 0))
         self.output_status = ctk.CTkLabel(output, text="", text_color=TEXT,
                                         wraplength=270, justify="left", anchor="w")
-        self.output_status.pack(fill="x", padx=12, pady=(0, 4))
+        self.output_status.pack(fill="x", padx=20, pady=(0, 4))
         self.quality_box = ctk.CTkCheckBox(output, text="JPEG-Qualität 95 für Druck/Archiv", variable=self.quality95, fg_color=GOLD)
-        self.quality_box.pack(anchor="w", padx=12, pady=(8, 12))
+        self.quality_box.pack(anchor="w", padx=20, pady=(8, 12))
         methods = self._section(sidebar, "Anaglyph")
-        ctk.CTkLabel(methods, text="Verfahren", anchor="w").pack(fill="x", padx=12)
+        ctk.CTkLabel(methods, text="Verfahren", anchor="w").pack(fill="x", padx=20)
         self.method_menu = ctk.CTkOptionMenu(methods, variable=self.method_var, values=[""],
                                            command=self._method_changed)
-        self.method_menu.pack(fill="x", padx=12, pady=4)
+        self.method_menu.pack(fill="x", padx=20, pady=4)
         self.edit_button = self._button(methods, "Bearbeiten…", self.edit_custom)
-        self.edit_button.pack(fill="x", padx=12, pady=4)
-        ctk.CTkLabel(methods, text="Größe", anchor="w").pack(fill="x", padx=12, pady=(8, 0))
+        self.edit_button.pack(fill="x", padx=20, pady=4)
+        ctk.CTkLabel(methods, text="Größe", anchor="w").pack(fill="x", padx=20, pady=(8, 0))
         self.size_menu = ctk.CTkOptionMenu(methods, variable=self.size_display, values=list(SIZE_LABELS),
                                          command=self._size_selected)
-        self.size_menu.pack(fill="x", padx=12, pady=4)
+        self.size_menu.pack(fill="x", padx=20, pady=4)
         self.custom_size = ctk.CTkFrame(methods, fg_color="transparent")
         self.long_radio = ctk.CTkRadioButton(self.custom_size, text="lange Seite", variable=self.edge_var, value="long", fg_color=GOLD)
         self.long_radio.pack(anchor="w", pady=3)
@@ -259,18 +259,18 @@ class AnaChromaApp(ctk.CTk):
         job_controls.grid(row=1, column=0, sticky="ew")
         jobs = self._section(job_controls, "Verarbeitung")
         export_row = ctk.CTkFrame(jobs, fg_color="transparent")
-        export_row.pack(fill="x", padx=12, pady=(0, 4))
+        export_row.pack(fill="x", padx=20, pady=(0, 4))
         self.export_summary = ctk.CTkLabel(export_row, text="", anchor="w", justify="left", wraplength=175)
         self.export_summary.pack(side="left", fill="x", expand=True)
         self.export_button = self._button(export_row, "Auswählen", self.choose_export_methods, width=84)
         self.export_button.pack(side="right", padx=(4, 0))
         self.action_button = self._button(jobs, "Bild speichern", self.primary_action, primary=True, height=38)
-        self.action_button.pack(fill="x", padx=12, pady=4)
+        self.action_button.pack(fill="x", padx=20, pady=4)
         self.save_button = self._button(jobs, "Aktuelles Bild speichern", lambda: self.start_export(False))
-        self.save_button.pack(fill="x", padx=12, pady=4)
+        self.save_button.pack(fill="x", padx=20, pady=4)
         self.all_button = self.action_button
         self.cancel_button = self._button(jobs, "Abbrechen", self.cancel_job)
-        self.cancel_button.pack(fill="x", padx=12, pady=(4, 12))
+        self.cancel_button.pack(fill="x", padx=20, pady=(4, 16))
         right = ctk.CTkFrame(self, fg_color=APP_BG, corner_radius=0)
         right.grid(row=0, column=1, sticky="nsew", padx=14, pady=14)
         right.grid_rowconfigure(2, weight=1)
@@ -354,7 +354,7 @@ class AnaChromaApp(ctk.CTk):
     def _size_changed(self):
         self.size_display.set(self.t(self.size_var.get()))
         if self.size_var.get() == "Benutzerdefiniert":
-            self.custom_size.pack(fill="x", padx=12, pady=4, before=self.size_anchor)
+            self.custom_size.pack(fill="x", padx=20, pady=4, before=self.size_anchor)
         else:
             self.custom_size.pack_forget()
 
@@ -381,7 +381,7 @@ class AnaChromaApp(ctk.CTk):
         folder_mode = self.inputs is not None and self.inputs.folder_input
         self.action_button.configure(text=self.t("Alle verarbeiten" if folder_mode else "Bild speichern"))
         if folder_mode:
-            self.save_button.pack(fill="x", padx=12, pady=4, before=self.cancel_button)
+            self.save_button.pack(fill="x", padx=20, pady=4, before=self.cancel_button)
         else:
             self.save_button.pack_forget()
         if self.inputs:
