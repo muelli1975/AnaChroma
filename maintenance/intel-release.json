@@ -1,0 +1,30 @@
+{
+  "repo": "muelli1975/AnaChroma",
+  "tag": "v1.1",
+  "release_id": 472086711,
+  "archive": "AnaChroma_1.1_macOS_Intel.tar.gz",
+  "checksum": "SHA256SUMS.txt",
+  "commit": "ce463b93fdb0ef7846cee497e53b92e6e9259d18",
+  "run": 50468162415,
+  "artifact": "AnaChroma_1.1_macOS_Intel",
+  "assets": {
+    "AnaChroma_1.1_Linux_x64.tar.gz": [
+      904834550,
+      "sha256:bad574e5494637f6be278338cb1e903af77e6a9883851e01d68d41f4253cb4eb"
+    ],
+    "AnaChroma_1.1_macOS_AppleSilicon.tar.gz": [
+      904834925,
+      "sha256:1f24694625fbd3fd1070fcf7a4b2445e55f8378855efe01bb28dd42bc1564ef7"
+    ],
+    "AnaChroma_1.1_Windows_x64.zip": [
+      904835364,
+      "sha256:b3d19450e23e21fab50f443940b84b4ab6547c386540327d868938535233f93d"
+    ],
+    "SHA256SUMS.txt": [
+      904835568,
+      "sha256:23eccc3b4172ad7d767ce895ebd87f2fe94810887fdf1ac6fb57f3bb0eabbb7c"
+    ]
+  },
+  "old_body_hash": "dbff1b6f4487236a3c2816cbdae90c3e9cabdf19e6b020f5f0e4297919b3ca0c",
+  "notes": "## Deutsch\n\n- Für Macs mit Intel-Prozessor steht ein natives macOS-Paket bereit.\n\n- Auch der Verfahrenseditor und die Exportauswahl öffnen sich vollständig mit dem AnaChroma-Symbol.\n\n- Die Bedienhilfe öffnet sich mit fertig aufgebautem Inhalt und dem Programmsymbol unter Windows.\n\n- Die gegliederte Übersicht der Tastenkürzel lässt sich während der Bearbeitung per Klick oder mit F1 öffnen.\n\nBeim Scrollen durch die Einstellungen bleiben Programmkopf und Verarbeitungsschaltflächen sichtbar. Zum Blättern zwischen Bildern dienen die Navigationsschaltflächen und Tastenkürzel. Meldungen, Bestätigungen und Texteingaben verwenden jetzt das dunkle Programmlayout.\n\n## English\n\n- A native macOS package is available for Intel Macs.\n\n- The method editor and export selection also open fully laid out with the AnaChroma icon.\n\n- On Windows the controls guide opens with its contents in place and the application icon.\n\n- Open the grouped keyboard reference with a click or F1 while processing is in progress.\n\nThe heading and processing buttons stay visible as you scroll through the settings. Use the navigation buttons or keyboard shortcuts to move between images. Messages, confirmations and text-entry dialogs now match the dark interface.\n"
+}

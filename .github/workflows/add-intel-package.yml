@@ -1,0 +1,20 @@
+name: Add verified Intel download
+on:
+  push:
+    branches: [shared-title-bars]
+    paths: ['maintenance/intel-release.json', 'maintenance/publish-intel.py', '.github/workflows/add-intel-package.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify native run, add the Intel package and check public downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python maintenance/publish-intel.py
