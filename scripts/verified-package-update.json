@@ -1,22 +1,25 @@
 {
   "repo": "muelli1975/AnaChroma",
   "app": "AnaChroma",
-  "tag": "v1.0",
-  "release_id": 407916981,
-  "run": 37970254629,
-  "commit": "3933f26b849c2d217541215e476b646e6d2b4d3a",
+  "tag": "v1.1",
+  "release_id": 472086711,
+  "run": 50476362247,
+  "commit": "f7ac9b345b7658b6edc57e5f42e340897800775b",
   "packages": [
-    "AnaChroma_1.0_Linux_x64.tar.gz",
-    "AnaChroma_1.0_macOS_AppleSilicon.tar.gz",
-    "AnaChroma_1.0_Windows_x64.zip"
+    "AnaChroma_1.1_Linux_x64.tar.gz",
+    "AnaChroma_1.1_Windows_x64.zip",
+    "AnaChroma_1.1_macOS_AppleSilicon.tar.gz",
+    "AnaChroma_1.1_macOS_Intel.tar.gz"
   ],
   "previous": {
-    "AnaChroma_1.0_Linux_x64.tar.gz": "sha256:fb1682333a5bd50e04ed94e816ee658bc0188efc41fcc816840d2896f7739ac1",
-    "AnaChroma_1.0_macOS_AppleSilicon.tar.gz": "sha256:f229b8c8fb3dc686b5fb070bfac0936615ec3232d20d505952d230034082ab6a",
-    "AnaChroma_1.0_Windows_x64.zip": "sha256:fe06e6a62dc96f6440f5cfd121f3c924795e38216ba5375473511f82b04d41d8",
-    "SHA256SUMS.txt": "sha256:92225e087b72c0f5bb503e0346623ced863cf5df6ffb6022427f24da3c0ae129"
+    "AnaChroma_1.1_Linux_x64.tar.gz": "sha256:bad574e5494637f6be278338cb1e903af77e6a9883851e01d68d41f4253cb4eb",
+    "AnaChroma_1.1_macOS_AppleSilicon.tar.gz": "sha256:1f24694625fbd3fd1070fcf7a4b2445e55f8378855efe01bb28dd42bc1564ef7",
+    "AnaChroma_1.1_macOS_Intel.tar.gz": "sha256:977135e2a232ad6b380f76b0405d1927277e862adcdc49352c7db094506fa13d",
+    "AnaChroma_1.1_Windows_x64.zip": "sha256:b3d19450e23e21fab50f443940b84b4ab6547c386540327d868938535233f93d",
+    "SHA256SUMS.txt": "sha256:02d7921d12b2c7c51a627b5d3b1c9741cfd6af22751ba617ecb15c444d190e0e"
   },
   "gui": "src/anachroma/gui.py",
-  "notes": "RELEASE_NOTES_1.0.md",
-  "image_blob": "a2482eb6a9a8a5744cfbcdceb9f728e77db721ae"
+  "notes": "docs/releases/1.1.md",
+  "image_blob": "a2482eb6a9a8a5744cfbcdceb9f728e77db721ae",
+  "previous_tag": "cf2702548f1340185509956410da22b4a597baaf"
 }
