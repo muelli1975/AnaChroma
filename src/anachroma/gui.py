@@ -164,6 +164,8 @@ class AnaChromaApp(ctk.CTk):
         # A native frame keeps the 1 px rule visible under Tk scaling.
         separator = tk.Frame(parent, height=1, bg=BORDER, bd=0, highlightthickness=0)
         separator.grid(row=row, column=0, columnspan=2, sticky="ew", padx=round(parent._apply_widget_scaling(20)))
+        parent.bind("<Configure>", lambda _: separator.grid_configure(
+            padx=round(parent._apply_widget_scaling(20))), add="+")
         separator.grid_propagate(False)
         return separator
 
