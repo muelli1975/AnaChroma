@@ -10,6 +10,7 @@ import customtkinter as ctk
 from PIL import Image, ImageTk
 
 from . import __version__
+from .controls_guide import show_guide
 from .titlebar import install_tk_titlebars
 from .engine import Cancelled
 from .export import SIZE_LABELS, SizeSpec, export_jobs
@@ -93,6 +94,7 @@ class AnaChromaApp(ctk.CTk):
         self._translate_ui()
         self._refresh_methods(BUILTINS[0].id)
         self._state()
+        self.bind("<F1>", self.show_shortcuts)
         self.bind("<KeyPress>", self._key)
         self.after(50, self._pump)
         self.after(200, self._startup_notes)
@@ -113,7 +115,13 @@ class AnaChromaApp(ctk.CTk):
 
     def _language_changed(self, value):
         selected = self.selected_method().id
+        guide = getattr(self, "controls_guide", None)
+        reopen_guide = guide is not None and guide.winfo_exists()
+        if reopen_guide:
+            guide.destroy()
         self.language = "en" if value == "English" else "de"
+        if reopen_guide:
+            self.show_shortcuts()
         self.settings.language = self.language
         self._persist_settings()
         self._translate_ui()
@@ -357,7 +365,7 @@ class AnaChromaApp(ctk.CTk):
         busy = self.batch_running or self.scanning
         for widget in (self.file_button, self.folder_button, self.recursive_box, self.output_checkbox,
                        self.size_menu, self.quality_box, self.pixel_entry, self.long_radio, self.short_radio,
-                       self.language_menu, self.export_button, self.shortcuts_button):
+                       self.language_menu, self.export_button):
             widget.configure(state="disabled" if busy else "normal")
             if isinstance(widget, ctk.CTkCheckBox):
                 widget.configure(fg_color=DISABLED if busy else GOLD,
@@ -479,10 +487,14 @@ class AnaChromaApp(ctk.CTk):
         self._state()
         self.request_preview()
 
-    def show_shortcuts(self):
-        if self.batch_running or self.scanning:
-            return
-        messagebox.showinfo(self.t("Tastenkürzel"), self.t("Links / Rechts oder Bild auf / Bild ab: vorheriges / nächstes Bild\nStrg + Links / Rechts: vorheriges / nächstes Vorschauverfahren"), parent=self)
+    def show_shortcuts(self, _event=None):
+        sections = (
+            (self.t('Navigation'), (
+                (self.t('← / → · Bild auf / Bild ab'), self.t('Vorheriges / nächstes Bild')),
+                (self.t('Strg + ← / →'), self.t('Vorheriges / nächstes Vorschauverfahren')),
+            )),
+        )
+        return show_guide(self, self.t("Tastenkürzel"), (sections,))
 
     def _key(self, event):
         if event.widget.winfo_toplevel() != self or self.batch_running or self.scanning:

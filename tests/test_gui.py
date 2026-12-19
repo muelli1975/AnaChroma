@@ -477,3 +477,29 @@ def test_editor_fixed_fields_keep_exact_long_values_and_wheel_hint(app, scale, l
     finally:
         ctk.set_widget_scaling(1.)
         ctk.set_window_scaling(1.)
+
+
+def test_controls_guide_during_scan_and_batch(app):
+    for language, flag in (("Deutsch", "scanning"), ("English", "batch_running")):
+        app._language_changed(language)
+        setattr(app, flag, True)
+        app._state()
+        assert app.shortcuts_button.cget("state") == "normal"
+        app.shortcuts_button.invoke()
+        guide = app.controls_guide
+        assert guide.winfo_exists() and app.grab_current() is None
+        for width in (360, 860):
+            guide.geometry(f"{width}x260")
+            app.update()
+            panels = guide.panels
+            for key, action in panels.rows:
+                assert key.winfo_rootx() + key.winfo_width() <= action.winfo_rootx()
+                assert action.winfo_rootx() + action.winfo_width() <= panels.canvas.winfo_rootx() + panels.canvas.winfo_width()
+                assert action.winfo_height() >= action.winfo_reqheight()
+            panels.canvas.yview_moveto(1)
+            app.update_idletasks()
+            assert panels.canvas.yview()[1] >= 0.99
+        guide.destroy()
+        assert getattr(app, flag)
+        setattr(app, flag, False)
+        app._state()
