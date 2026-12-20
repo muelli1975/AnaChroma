@@ -13,5 +13,26 @@
     "AnaChroma_1.1_macOS_Intel.tar.gz",
     "AnaChroma_1.1_Windows_x64.zip",
     "SHA256SUMS.txt"
+  ],
+  "program": "AnaChroma",
+  "tag": "v1.1",
+  "modules": {
+    "anachroma.app_window": "src/anachroma/app_window.py",
+    "anachroma.app_dialogs": "src/anachroma/app_dialogs.py",
+    "anachroma.export_selection": "src/anachroma/export_selection.py",
+    "anachroma.preset_editor": "src/anachroma/preset_editor.py"
+  },
+  "source_updates": [
+    ".github/dialog-maintenance/collect.py",
+    ".github/dialog-maintenance/dialog_release.spec",
+    ".github/dialog-maintenance/plan.json",
+    ".github/dialog-maintenance/publish.py",
+    ".github/dialog-maintenance/refreeze.py",
+    ".github/workflows/dialog-maintenance.yml",
+    "src/anachroma/app_dialogs.py",
+    "src/anachroma/app_window.py",
+    "src/anachroma/export_selection.py",
+    "src/anachroma/preset_editor.py",
+    "tests/windows_dialog_maintenance.py"
   ]
 }
