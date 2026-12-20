@@ -1,10 +1,11 @@
 """Visible, anaglyph-focused editor: exact coefficients plus live controls."""
 from __future__ import annotations
+from .app_window import AppWindow, keyboard_button
 from dataclasses import replace
 import math
 import tkinter as tk
 from tkinter import font as tkfont
-from tkinter import messagebox
+from anachroma import app_dialogs as messagebox
 import customtkinter as ctk
 
 from .matrices import BUILTINS, MAX_SAFE_VALUE, Method
@@ -137,7 +138,7 @@ class NumberControl(ctk.CTkFrame):
                                   button_color=GOLD_HOVER if enabled else DISABLED)
 
 
-class PresetEditor(ctk.CTkToplevel):
+class PresetEditor(AppWindow):
     def __init__(self, app, method: Method, existing=False):
         super().__init__(app)
         self.app = app
@@ -223,16 +224,24 @@ class PresetEditor(ctk.CTkToplevel):
         ctk.CTkButton(buttons, text="Zurücksetzen", command=self.reset, width=110).pack(side="left", padx=4)
         if existing:
             ctk.CTkButton(buttons, text="Löschen", command=self.delete, width=90, border_color=DANGER, hover_color=DANGER_HOVER).pack(side="left", padx=4)
-        ctk.CTkButton(buttons, text="Abbrechen", command=self.cancel, width=110).pack(side="right", padx=4)
+        cancel = app._button(buttons, "Abbrechen", self.cancel, width=110)
         self.save_button = app._button(buttons, "Verfahren speichern", self.save, primary=True, width=210)
         self.save_button.pack(side="right", padx=4)
+        cancel.pack(side="right", padx=4)
+        keyboard_button(cancel)
+        keyboard_button(self.save_button)
+        self.bind("<Escape>", lambda event: self.cancel())
         self.name.trace_add("write", lambda *_: self._changed())
         self.suffix.trace_add("write", lambda *_: self._changed())
         self.initializing = False
         self.translate_ui()
         self._changed()
-        self.schedule_number_fit()
-        self.lift_after = self.after(100, self.lift)
+        if getattr(self, "number_fit_after", None):
+            self.after_cancel(self.number_fit_after)
+        self.update_idletasks()
+        self._fit_number_fields()
+        self.finish_opening()
+        self.lift()
 
     def schedule_number_fit(self):
         if getattr(self, "number_fit_after", None):
@@ -341,7 +350,7 @@ class PresetEditor(ctk.CTkToplevel):
         self.destroy()
 
     def delete(self):
-        if messagebox.askyesno(self.app.t("Eigenes Verfahren löschen"), self.app.t(f"„{self.base.name}“ löschen?"), parent=self):
+        if messagebox.askyesno(self.app.t("Eigenes Verfahren löschen"), self.app.t(f"„{self.base.name}“ löschen?"), parent=self, language=self.app.language, action=('Löschen', 'Delete')):
             try:
                 self.app.delete_custom(self.base.id)
             except (ValueError, OSError) as exc:
