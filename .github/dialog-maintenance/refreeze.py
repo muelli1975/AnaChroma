@@ -112,6 +112,16 @@ def main():
     sources(package)
     bundle=package/(app+".app")
     if mac and bundle.is_dir():
+        # This version looks for tools beside the binary or in its PyInstaller
+        # resource directory. Both launchers use the same release's tools.
+        resources = bundle / "Contents/Resources/tools"
+        if not resources.exists():
+            shutil.copytree(package / "tools", resources, symlinks=True)
+        for file in ("cielab/cielab", "exiftool"):
+            assert os.access(resources / file, os.X_OK), resources / file
+        framework_tools = bundle / "Contents/Frameworks/tools"
+        if not framework_tools.exists():
+            framework_tools.symlink_to("../Resources/tools", target_is_directory=True)
         run("codesign","--force","--sign","-",bundle)
         run("codesign","--verify","--deep","--strict",bundle)
     release=ROOT/"dialog-release"
@@ -133,7 +143,8 @@ def main():
         verify_binary(check/app/rel)
     if mac and (check/app/bundle.name).is_dir():
         run("codesign","--verify","--deep","--strict",check/app/bundle.name)
-    smoke(executables(check/app)[-1],ROOT/"dialog-smoke.json")
+    for executable in executables(check/app):
+        smoke(executable, ROOT/"dialog-smoke.json")
 
 if __name__ == "__main__":
     main()
