@@ -29,7 +29,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        - os: ubuntu-22.04
+        - os: ubuntu-24.04
           archive: AnaChroma_1.0_Linux_x64.tar.gz
         - os: windows-2022
           archive: AnaChroma_1.0_Windows_x64.zip
