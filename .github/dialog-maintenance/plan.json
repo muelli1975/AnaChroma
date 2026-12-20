@@ -1,0 +1,17 @@
+{
+  "id": 472086711,
+  "assets": {
+    "AnaChroma_1.1_Linux_x64.tar.gz": "sha256:b24e91e4b68b61219ca76d2d485b487fea4881112c3230bfeaa36a30b537fe4e",
+    "AnaChroma_1.1_macOS_AppleSilicon.tar.gz": "sha256:f816fb1f11070dca6dd2e37f5a1cb8f078f6ab29bfd44aa3e114b9254a1a7303",
+    "AnaChroma_1.1_macOS_Intel.tar.gz": "sha256:001020966d3ad192d528ed087c4feb569d4caed042e689d8ce240cba90318e8f",
+    "AnaChroma_1.1_Windows_x64.zip": "sha256:7401cbf390eb7c77f3d7e0399e27540af124b9cad7baecf6c6b77d130c3216df",
+    "SHA256SUMS.txt": "sha256:6a65898501f52218265e3402f8d3b689fa068d20c4ceaed0397d4821a4efa610"
+  },
+  "replace": [
+    "AnaChroma_1.1_Linux_x64.tar.gz",
+    "AnaChroma_1.1_macOS_AppleSilicon.tar.gz",
+    "AnaChroma_1.1_macOS_Intel.tar.gz",
+    "AnaChroma_1.1_Windows_x64.zip",
+    "SHA256SUMS.txt"
+  ]
+}
