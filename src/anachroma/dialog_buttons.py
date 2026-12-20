@@ -59,3 +59,11 @@ def window_button(parent, **options):
     if isinstance(parent.winfo_toplevel(), tk.Tk):
         return ttk.Button(parent, **options)
     return DialogButton(parent, **options)
+
+def primary_button(parent, **options):
+    from .theme import APP_BG, GOLD_HOVER, DISABLED
+    style = ttk.Style(parent)
+    role = 'AnaChromaPrimary.Dialog.TButton'
+    style.configure(role, foreground=GOLD_HOVER)
+    style.map(role, foreground=[('active', APP_BG)], background=[('active', GOLD_HOVER)])
+    return DialogButton(parent, style=role, disabled_ink=DISABLED, **options)

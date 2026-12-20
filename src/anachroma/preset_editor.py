@@ -1,6 +1,6 @@
 """Visible, anaglyph-focused editor: exact coefficients plus live controls."""
 from __future__ import annotations
-from .dialog_buttons import DialogButton
+from .dialog_buttons import DialogButton, primary_button
 from .app_window import AppWindow, keyboard_button
 from dataclasses import replace
 import math
@@ -226,7 +226,7 @@ class PresetEditor(AppWindow):
         if existing:
             DialogButton(buttons, text='Löschen', command=self.delete, ink="#f2f2f2", disabled_ink="#727272").pack(side="left", padx=4)
         cancel = DialogButton(buttons, text='Abbrechen', command=self.cancel, ink="#f2f2f2", disabled_ink="#727272")
-        self.save_button = DialogButton(buttons, text='Verfahren speichern', command=self.save, ink="#c6a95e", disabled_ink="#727272")
+        self.save_button = primary_button(buttons, text='Verfahren speichern', command=self.save)
         self.save_button.pack(side="right", padx=4)
         cancel.pack(side="right", padx=4)
         
