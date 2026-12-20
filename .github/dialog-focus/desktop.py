@@ -264,7 +264,7 @@ def run(repo,tag,parts):
                 area('Preseteditor',['Preset speichern','Preset speicherm','Save preset'])
             elif repo=='AnaChroma':
                 opened('Presethinweis')
-                area('Ausgabeverfahren',['Auswählen','Auswahlen','Select','Choose'])
+                area('Ausgabeverfahren',['Auswählen','Auswahlen','Choose','Select'],last=True)
                 assert any(r['slot']=='Ausgabeverfahren' for r in records),(records,notes,scan())
             elif repo=='TransCora':
                 assert click(['Voreinstellungen','Presets'])
