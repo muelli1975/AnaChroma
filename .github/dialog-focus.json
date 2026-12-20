@@ -2,17 +2,13 @@
   "program": "AnaChroma",
   "version": "1.0",
   "modules": {
-    "anachroma.dialog_buttons": "src/anachroma/dialog_buttons.py",
-    "anachroma.app_dialogs": "src/anachroma/app_dialogs.py",
-    "anachroma.export_selection": "src/anachroma/export_selection.py",
-    "anachroma.i18n": "src/anachroma/i18n.py",
-    "anachroma.preset_editor": "src/anachroma/preset_editor.py"
+    "anachroma.dialog_buttons": "src/anachroma/dialog_buttons.py"
   },
   "assets": {
-    "AnaChroma_1.0_Linux_x64.tar.gz": "sha256:6282cbee2f876abbc7d2513ce3f0aec2e863577baa20d47b416d742de5f599bc",
-    "AnaChroma_1.0_macOS_AppleSilicon.tar.gz": "sha256:41e6f8bba7b519f879d1492d076007db3f2a8e9daa6dd02f4ed404eb1ca6991c",
-    "AnaChroma_1.0_Windows_x64.zip": "sha256:e45d8a5c98ce975b2d3933b2174ead0fad89552331bfb176414cdf2b1b3132ac",
-    "SHA256SUMS.txt": "sha256:fcf2fa194e8522d5f9feb10046eafab617821dd6239bcd29624db330238bf82a"
+    "AnaChroma_1.0_Linux_x64.tar.gz": "sha256:bbc6aa6af807764d0db14fd9e3871c576785a28d4428a65212a6e252e24a01ac",
+    "AnaChroma_1.0_macOS_AppleSilicon.tar.gz": "sha256:b13eccedf8979a5b2c3aec9780f395b398944d19d6c41cdde0ce6cdbb0454b68",
+    "AnaChroma_1.0_Windows_x64.zip": "sha256:8851ab1e97a158e63cf1b80f32a4336ad356c5e0fb205bf2e9cac82168f4493f",
+    "SHA256SUMS.txt": "sha256:5be66a4f8ddca34c5b7d7f6716a60521c5fbf22c8c75920d7c2192066037e667"
   },
   "archives": [
     "AnaChroma_1.0_Linux_x64.tar.gz",
@@ -21,17 +17,8 @@
   ],
   "windows": "AnaChroma_1.0_Windows_x64.zip",
   "baseline": {
-    "anachroma.app_dialogs": [
-      "82e17309fc6f803dcaab384db4d0eb9a78e05bb6bc34874668406dc163db3b4f"
-    ],
-    "anachroma.export_selection": [
-      "9ad3e2818a6477eb380b1585509baec4cc0b11c78b41c8d5db03ba0198be6421"
-    ],
-    "anachroma.i18n": [
-      "e1a5a3839fc5d575d83c0c6eaf7a7f341b83e331de4a066559503c70d1b9eb09"
-    ],
-    "anachroma.preset_editor": [
-      "d4d7554a8b4d84ff848facd17219f8f63c9186b4ee7d6653eb8692206d7c1f1d"
+    "anachroma.dialog_buttons": [
+      "ed626c45271494e17bb3b1a0838116e8942be76fc8a8a8332a1312a4517aad14"
     ]
   }
 }
