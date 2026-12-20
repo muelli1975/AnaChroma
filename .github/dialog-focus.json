@@ -2,18 +2,14 @@
   "program": "AnaChroma",
   "version": "1.1",
   "modules": {
-    "anachroma.dialog_buttons": "src/anachroma/dialog_buttons.py",
-    "anachroma.app_dialogs": "src/anachroma/app_dialogs.py",
-    "anachroma.export_selection": "src/anachroma/export_selection.py",
-    "anachroma.i18n": "src/anachroma/i18n.py",
-    "anachroma.preset_editor": "src/anachroma/preset_editor.py"
+    "anachroma.dialog_buttons": "src/anachroma/dialog_buttons.py"
   },
   "assets": {
-    "AnaChroma_1.1_Linux_x64.tar.gz": "sha256:cb63753963281879edc4db5f5640575666827216c7f30e140c2540313e218709",
-    "AnaChroma_1.1_macOS_AppleSilicon.tar.gz": "sha256:e3bab74bda3cfb917f7f5d8e655c9bbf0debed322efb5e1196276d40d2fc119b",
-    "AnaChroma_1.1_macOS_Intel.tar.gz": "sha256:d3fe50a16023f2a461c7100a1733cbef9b3da67385d5a6c49b4f492d44023720",
-    "AnaChroma_1.1_Windows_x64.zip": "sha256:c60aa5bdef58f0ebc55eed7b479e2a003069b0c727cd565e4ae3cd0cc47054ca",
-    "SHA256SUMS.txt": "sha256:2282a5a571f85e750d4170bbeefde1436616ea8b65f57d809f713983b500cef7"
+    "AnaChroma_1.1_Linux_x64.tar.gz": "sha256:e265bbf3b9d06abb22d688a64417793cb20b47722cc715504b83f8bae06ef117",
+    "AnaChroma_1.1_macOS_AppleSilicon.tar.gz": "sha256:036ba11ae8d8b29a9eecc66065f6b0e3e3a16fcbbc4fa68ed4c6513b8fab65a8",
+    "AnaChroma_1.1_macOS_Intel.tar.gz": "sha256:e694b95fec8ee02b2cbda3b7dd0c7fc9e65ef8bc7afc607cf57cad00661127d7",
+    "AnaChroma_1.1_Windows_x64.zip": "sha256:fd78111451a9f30ed9f1cfb65851c790fb83e47e5e19a092bb6debb336641cb0",
+    "SHA256SUMS.txt": "sha256:eb22c8c1ae7c045d8e858d7cb3082365df721125081f7885bd7ee0f60c245781"
   },
   "archives": [
     "AnaChroma_1.1_Linux_x64.tar.gz",
@@ -23,17 +19,8 @@
   ],
   "windows": "AnaChroma_1.1_Windows_x64.zip",
   "baseline": {
-    "anachroma.app_dialogs": [
-      "82e17309fc6f803dcaab384db4d0eb9a78e05bb6bc34874668406dc163db3b4f"
-    ],
-    "anachroma.export_selection": [
-      "fe72419d28fe7dc416aa908f8dac78f132b2557b3c0e1461bf37eb93c1622e0f"
-    ],
-    "anachroma.i18n": [
-      "f6bb53acc433acaa951b3ad4ba05fbc1330eaa7b077a643be9874890a3871f6c"
-    ],
-    "anachroma.preset_editor": [
-      "140e8d0b3bb3a359ef44f0c5216cbf05b03b9597e56a2bab1b06f2c8f3780323"
+    "anachroma.dialog_buttons": [
+      "ed626c45271494e17bb3b1a0838116e8942be76fc8a8a8332a1312a4517aad14"
     ]
   }
 }
