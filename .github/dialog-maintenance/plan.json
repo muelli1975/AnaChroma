@@ -20,7 +20,8 @@
     "anachroma.app_window": "src/anachroma/app_window.py",
     "anachroma.app_dialogs": "src/anachroma/app_dialogs.py",
     "anachroma.export_selection": "src/anachroma/export_selection.py",
-    "anachroma.preset_editor": "src/anachroma/preset_editor.py"
+    "anachroma.preset_editor": "src/anachroma/preset_editor.py",
+    "anachroma.titlebar": "src/anachroma/titlebar.py"
   },
   "source_updates": [
     ".github/dialog-maintenance/collect.py",
@@ -33,6 +34,7 @@
     "src/anachroma/app_window.py",
     "src/anachroma/export_selection.py",
     "src/anachroma/preset_editor.py",
-    "tests/windows_dialog_maintenance.py"
+    "tests/windows_dialog_maintenance.py",
+    "src/anachroma/titlebar.py"
   ]
 }
