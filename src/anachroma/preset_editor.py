@@ -6,7 +6,7 @@ import tkinter as tk
 from tkinter import font as tkfont
 from anachroma import app_dialogs as messagebox
 import customtkinter as ctk
-from .app_window import AppWindow
+from .app_window import AppWindow, keyboard_button
 
 from .matrices import BUILTINS, MAX_SAFE_VALUE, Method
 from .i18n import translate_widgets
@@ -224,9 +224,13 @@ class PresetEditor(AppWindow):
         ctk.CTkButton(buttons, text="Zurücksetzen", command=self.reset, width=110).pack(side="left", padx=4)
         if existing:
             ctk.CTkButton(buttons, text="Löschen", command=self.delete, width=90, border_color=DANGER, hover_color=DANGER_HOVER).pack(side="left", padx=4)
-        ctk.CTkButton(buttons, text="Abbrechen", command=self.cancel, width=110).pack(side="right", padx=4)
+        cancel = app._button(buttons, "Abbrechen", self.cancel, width=110)
         self.save_button = app._button(buttons, "Verfahren speichern", self.save, primary=True, width=210)
         self.save_button.pack(side="right", padx=4)
+        cancel.pack(side="right", padx=4)
+        keyboard_button(cancel)
+        keyboard_button(self.save_button)
+        self.bind("<Escape>", lambda event: self.cancel())
         self.name.trace_add("write", lambda *_: self._changed())
         self.suffix.trace_add("write", lambda *_: self._changed())
         self.initializing = False
