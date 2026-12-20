@@ -1,4 +1,5 @@
 from __future__ import annotations
+import sys
 from pathlib import Path
 from queue import Empty, Queue
 from threading import Event, Thread
@@ -31,11 +32,15 @@ class AnaChromaApp(ctk.CTk):
     def __init__(self):
         configure_theme()
         super().__init__()
+        if sys.platform != "win32":
+            self.withdraw()
+            if sys.platform.startswith("linux"):
+                self.update_idletasks()
+            self.attributes("-alpha", 0.0)
         install_tk_titlebars(self)
         self.title(f"AnaChroma {__version__.removesuffix('.0')}")
         icon = resource_dir() / "assets" / "anachroma.ico"
         if icon.is_file():
-            import sys
             if sys.platform == "win32":
                 self.iconbitmap(default=str(icon))
                 self.iconbitmap(str(icon))
@@ -100,6 +105,21 @@ class AnaChromaApp(ctk.CTk):
         self.after(50, self._pump)
         self.after(200, self._startup_notes)
         self.request_preview()
+
+        if sys.platform != "win32":
+            self.update_idletasks()
+            self.deiconify()
+            self.update()
+            if sys.platform.startswith("linux"):
+                if not self.winfo_viewable():
+                    self.wait_visibility()
+                painted = tk.BooleanVar(master=self)
+                self.after_idle(lambda: self.after(32, painted.set, True))
+                self.wait_variable(painted)
+                self.update_idletasks()
+            if self.tk.call("info", "commands", str(self)):
+                self.update_idletasks()
+                self.attributes("-alpha", 1.0)
 
     def t(self, text):
         return translate(text, self.language)
