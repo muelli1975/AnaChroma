@@ -1,5 +1,6 @@
 """Visible, anaglyph-focused editor: exact coefficients plus live controls."""
 from __future__ import annotations
+from .dialog_buttons import DialogButton
 from dataclasses import replace
 import math
 import tkinter as tk
@@ -221,15 +222,15 @@ class PresetEditor(AppWindow):
         self.error.pack(fill="x")
         buttons = ctk.CTkFrame(footer, fg_color="transparent")
         buttons.pack(fill="x")
-        ctk.CTkButton(buttons, text="Zurücksetzen", command=self.reset, width=110).pack(side="left", padx=4)
+        DialogButton(buttons, text='Zurücksetzen', command=self.reset, ink="#f2f2f2", disabled_ink="#727272").pack(side="left", padx=4)
         if existing:
-            ctk.CTkButton(buttons, text="Löschen", command=self.delete, width=90, border_color=DANGER, hover_color=DANGER_HOVER).pack(side="left", padx=4)
-        cancel = app._button(buttons, "Abbrechen", self.cancel, width=110)
-        self.save_button = app._button(buttons, "Verfahren speichern", self.save, primary=True, width=210)
+            DialogButton(buttons, text='Löschen', command=self.delete, ink="#f2f2f2", disabled_ink="#727272").pack(side="left", padx=4)
+        cancel = DialogButton(buttons, text='Abbrechen', command=self.cancel, ink="#f2f2f2", disabled_ink="#727272")
+        self.save_button = DialogButton(buttons, text='Verfahren speichern', command=self.save, ink="#c6a95e", disabled_ink="#727272")
         self.save_button.pack(side="right", padx=4)
         cancel.pack(side="right", padx=4)
-        keyboard_button(cancel)
-        keyboard_button(self.save_button)
+        
+        
         self.bind("<Escape>", lambda event: self.cancel())
         self.name.trace_add("write", lambda *_: self._changed())
         self.suffix.trace_add("write", lambda *_: self._changed())
@@ -296,12 +297,12 @@ class PresetEditor(AppWindow):
             draft = self.draft()
             self.error.configure(text=self.app.t(""))
             self.save_button.configure(state="normal")
-            self.app._style_primary_button(self.save_button)
+            
             self.app.editor_preview(draft)
         except (ValueError, OverflowError) as exc:
             self.error.configure(text=self.app.t(f"{exc} Vorschau zeigt den letzten gültigen Entwurf."))
             self.save_button.configure(state="disabled")
-            self.app._style_primary_button(self.save_button)
+            
 
     def _template(self, name):
         name = self.template_labels.get(name, name)

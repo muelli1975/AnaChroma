@@ -1,4 +1,5 @@
 """Small local checklist; preview selection and export selection are independent."""
+from .dialog_buttons import DialogButton
 import tkinter as tk
 import customtkinter as ctk
 from .app_window import AppWindow, keyboard_button
@@ -33,12 +34,12 @@ class ExportSelection(AppWindow):
         self.note.grid(row=2, column=0, sticky="ew", padx=18, pady=8)
         buttons = ctk.CTkFrame(self, fg_color="transparent")
         buttons.grid(row=3, column=0, sticky="ew", padx=18, pady=(0, 16))
-        cancel = app._button(buttons, app.t("Abbrechen"), self.cancel, width=140)
-        self.apply_button = app._button(buttons, app.t("Übernehmen"), self.apply, primary=True, width=160)
+        cancel = DialogButton(buttons, text=app.t('Abbrechen'), command=self.cancel, ink="#f2f2f2", disabled_ink="#727272")
+        self.apply_button = DialogButton(buttons, text=app.t('Übernehmen'), command=self.apply, ink="#c6a95e", disabled_ink="#727272")
         self.apply_button.pack(side="right", padx=4)
         cancel.pack(side="right", padx=4)
-        keyboard_button(cancel)
-        keyboard_button(self.apply_button)
+        
+        
         self.bind("<Escape>", lambda event: self.cancel())
         self._state()
         self.finish_opening()
