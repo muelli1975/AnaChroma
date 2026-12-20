@@ -143,8 +143,9 @@ def translate(text, language):
 def translate_widgets(root, language, skip=()):
     """Remember static widget labels so language changes are reversible."""
     import customtkinter as ctk
+    from .dialog_buttons import DialogButton
     for widget in root.winfo_children():
-        if isinstance(widget, (ctk.CTkLabel, ctk.CTkButton, ctk.CTkCheckBox, ctk.CTkRadioButton)) and widget not in skip:
+        if isinstance(widget, (ctk.CTkLabel, ctk.CTkButton, DialogButton, ctk.CTkCheckBox, ctk.CTkRadioButton)) and widget not in skip:
             if not hasattr(widget, "_anachroma_label"):
                 widget._anachroma_label = widget.cget("text")
             widget.configure(text=translate(widget._anachroma_label, language))
