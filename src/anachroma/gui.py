@@ -26,10 +26,35 @@ from .theme import (APP_BG, BORDER, DISABLED, GOLD, GOLD_HOVER, MUTED, PANEL_BG,
 from .worker import PreviewWorker, run_jobs
 
 
+
+def _bind_entry_focus(root):
+    # CTk draws its own border around the native Entry. Restore the exact
+    # per-field style on exit, including the original corner geometry.
+    def enter(event):
+        field = event.widget.master
+        if not isinstance(field, (ctk.CTkEntry, ctk.CTkComboBox)):
+            return
+        if field.cget('state') == 'disabled' or hasattr(field, '_focus_edge'):
+            return
+        field._focus_edge = (field.cget('border_color'), field.cget('border_width'))
+        field.configure(border_color='#c6a95e', border_width=1)
+
+    def leave(event):
+        field = event.widget.master
+        if hasattr(field, '_focus_edge'):
+            color, width = field._focus_edge
+            del field._focus_edge
+            field.configure(border_color=color, border_width=width)
+
+    root.bind_class('Entry', '<FocusIn>', enter, add='+')
+    root.bind_class('Entry', '<FocusOut>', leave, add='+')
+
+
 class AnaChromaApp(ctk.CTk):
     def __init__(self):
         configure_theme()
         super().__init__()
+        _bind_entry_focus(self)
         install_tk_titlebars(self)
         self.title(f"AnaChroma {__version__.removesuffix('.0')}")
         icon = resource_dir() / "assets" / "anachroma.ico"
