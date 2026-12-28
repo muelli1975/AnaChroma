@@ -62,11 +62,10 @@ class AnaChromaApp(ctk.CTk):
         ui.install(self)
         ui_sidebar.install(self)
         _bind_entry_focus(self)
-        if sys.platform != "win32":
-            self.withdraw()
-            if sys.platform.startswith("linux"):
-                self.update_idletasks()
-            self.attributes("-alpha", 0.0)
+        self.withdraw()
+        if sys.platform.startswith("linux"):
+            self.update_idletasks()
+        self.attributes("-alpha", 0.0)
         install_tk_titlebars(self)
         self.title(f"AnaChroma {__version__.removesuffix('.0')}")
         icon = resource_dir() / "assets" / "anachroma.ico"
@@ -83,6 +82,7 @@ class AnaChromaApp(ctk.CTk):
         height = min(860, int((self.winfo_screenheight() - 90) / scale))
         self.geometry(f"{width}x{height}")
         self.minsize(min(940, width), min(680, height))
+        ui.fit_window(self, 1400, 860, (940, 680), scale=scale)
         self.configure(fg_color=APP_BG)
         self.protocol("WM_DELETE_WINDOW", self.close)
         self.events = Queue()
@@ -139,21 +139,19 @@ class AnaChromaApp(ctk.CTk):
         self.after(200, self._startup_notes)
         self.request_preview()
 
-        if sys.platform != "win32":
+        self.update_idletasks()
+        self.deiconify()
+        self.update()
+        if sys.platform.startswith("linux"):
+            if not self.winfo_viewable():
+                self.wait_visibility()
+            painted = tk.BooleanVar(master=self)
+            self.after_idle(lambda: self.after(32, painted.set, True))
+            self.wait_variable(painted)
             self.update_idletasks()
-            self.deiconify()
-            self.update()
-            if sys.platform.startswith("linux"):
-                if not self.winfo_viewable():
-                    self.wait_visibility()
-                painted = tk.BooleanVar(master=self)
-                self.after_idle(lambda: self.after(32, painted.set, True))
-                self.wait_variable(painted)
-                self.update_idletasks()
-            if self.tk.call("info", "commands", str(self)):
-                self.update_idletasks()
-                self.attributes("-alpha", 1.0)
-
+        if self.tk.call("info", "commands", str(self)):
+            self.update_idletasks()
+            self.attributes("-alpha", 1.0)
     def t(self, text):
         return translate(text, self.language)
 
@@ -348,8 +346,7 @@ class AnaChromaApp(ctk.CTk):
         self.previous_button.pack(side="left")
         self.next_button = self._button(nav, "Nächstes Bild", lambda: self.navigate(1), width=150)
         self.next_button.pack(side="right")
-        self.shortcuts_button = self._button(nav, "Tastenkürzel…", self.show_shortcuts, width=140, height=26,
-            fg_color="transparent", border_width=0, text_color=MUTED, hover_color=SECONDARY_BG)
+        self.shortcuts_button = self._button(nav, "F1 · Bedienhilfe", self.show_shortcuts, width=112, height=28)
         self.shortcuts_button.pack(side="left", expand=True, padx=8)
         footer = ctk.CTkFrame(self, fg_color=SECONDARY_BG, corner_radius=0)
         footer.grid(row=1, column=0, columnspan=2, sticky="ew")

@@ -7,7 +7,7 @@ EN = {
     "Dubois LCD (Sanders/McAllister) + rot": "Dubois LCD (Sanders/McAllister) + red",
     "Mausrad: ausgewählten Wert fein ändern.": "Mouse wheel: finely adjust the selected value.",
     "Unterordner im Programmordner\nverwenden": "Use subfolder in\nprogram folder",
-    "Tastenkürzel…": "Keyboard shortcuts…",
+    "F1 · Bedienhilfe": "F1 · Controls",
     "Tastenkürzel": "Keyboard shortcuts",
     "← / → · Bild auf / Bild ab": "← / → · Page Up / Page Down",
     "Vorheriges / nächstes Bild": "Previous / next image",
