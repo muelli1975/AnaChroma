@@ -1,5 +1,6 @@
 from __future__ import annotations
 from . import ui_standard as ui
+from . import ui_sidebar
 from . import ui_ctk as ui_widgets
 import sys
 from pathlib import Path
@@ -59,6 +60,7 @@ class AnaChromaApp(ctk.CTk):
         configure_theme()
         super().__init__()
         ui.install(self)
+        ui_sidebar.install(self)
         _bind_entry_focus(self)
         if sys.platform != "win32":
             self.withdraw()
