@@ -118,7 +118,7 @@ def test_exact_entry_slider_wheel_and_cancel(app):
     assert cell.get()==pytest.approx(2.501)
     assert editor.controls[0][0][1].get()==untouched
     cell.var.set("-")
-    assert editor.save_button.cget("state")=="disabled"
+    assert str(editor.save_button.cget("state"))=="disabled"
     editor.cancel();app.update()
     assert app.editor is None and app.draft is None
     assert app.selected_method()==original
@@ -414,7 +414,7 @@ def test_modeless_editor_and_export_checklist(app):
     dialog = app.export_dialog
     dialog.current.set(False); dialog._state()
     for _, variable, _ in dialog.choices: variable.set(False)
-    dialog._state(); assert dialog.apply_button.cget("state") == "disabled"
+    dialog._state(); assert str(dialog.apply_button.cget("state")) == "disabled"
     for _, variable, _ in dialog.choices[:2]: variable.set(True)
     dialog._state(); dialog.apply(); app.update()
     assert len(app.output_methods()) == 2

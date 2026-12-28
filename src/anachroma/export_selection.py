@@ -1,4 +1,5 @@
 """Small local checklist; preview selection and export selection are independent."""
+from . import ui_ctk as ui_widgets
 from .dialog_buttons import DialogButton, primary_button
 import tkinter as tk
 import customtkinter as ctk
@@ -18,7 +19,7 @@ class ExportSelection(AppWindow):
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(1, weight=1)
         self.current = tk.BooleanVar(value=app.export_ids is None)
-        ctk.CTkCheckBox(self, text=app.t("Aktuelles Verfahren verwenden"), variable=self.current,
+        ui_widgets.CTkCheckBox(self, text=app.t("Aktuelles Verfahren verwenden"), variable=self.current,
                        command=self._state).grid(row=0, column=0, sticky="w", padx=18, pady=16)
         listing = ctk.CTkScrollableFrame(self, fg_color=SECONDARY_BG)
         listing.grid(row=1, column=0, sticky="nsew", padx=18)
@@ -27,7 +28,7 @@ class ExportSelection(AppWindow):
         self.choices = []
         for label, method in app.methods.items():
             variable = tk.BooleanVar(value=method.id in selected)
-            box = ctk.CTkCheckBox(listing, text=label, variable=variable, command=self._state)
+            box = ui_widgets.CTkCheckBox(listing, text=label, variable=variable, command=self._state)
             box.grid(row=len(self.choices), column=0, sticky="w", padx=8, pady=5)
             self.choices.append((method.id, variable, box))
         self.note = ctk.CTkLabel(self, text="", text_color=MUTED)

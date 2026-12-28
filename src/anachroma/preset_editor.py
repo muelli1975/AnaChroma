@@ -1,5 +1,6 @@
 """Visible, anaglyph-focused editor: exact coefficients plus live controls."""
 from __future__ import annotations
+from . import ui_ctk as ui_widgets
 from .dialog_buttons import DialogButton, primary_button
 from dataclasses import replace
 import math
@@ -175,7 +176,7 @@ class PresetEditor(AppWindow):
             ctk.CTkEntry(identity, textvariable=variable).grid(row=row, column=1, sticky="ew", pady=3)
         self.templates = {m.name: m for m in BUILTINS if m.editable}
         ctk.CTkLabel(identity, text="Vorlage").grid(row=2, column=0, sticky="w")
-        self.template = ctk.CTkOptionMenu(identity, values=list(self.templates), command=self._template)
+        self.template = ui_widgets.CTkOptionMenu(identity, values=list(self.templates), command=self._template)
         self.template.grid(row=2, column=1, sticky="ew", pady=3)
         self.template.set(method.name if method.builtin else "Vorlage wählen…")
         self.controls = []
@@ -198,13 +199,13 @@ class PresetEditor(AppWindow):
                 controls.append(cells)
             self.controls.append(controls)
         self.linear = tk.BooleanVar(value=self.base.mode == "linear")
-        ctk.CTkCheckBox(content, text="In linearem Licht berechnen", variable=self.linear,
+        ui_widgets.CTkCheckBox(content, text="In linearem Licht berechnen", variable=self.linear,
                        command=self._changed).grid(row=2, column=0, columnspan=2, sticky="w", pady=(12, 10))
         correction = ctk.CTkFrame(content, fg_color="transparent")
         correction.grid(row=3, column=0, columnspan=2, sticky="ew")
         correction.grid_columnconfigure((0, 1, 2), weight=1)
         self.correct = tk.BooleanVar(value=self.base.correct_rgb)
-        ctk.CTkCheckBox(correction, text="Farbkorrektur", variable=self.correct, command=self._changed)\
+        ui_widgets.CTkCheckBox(correction, text="Farbkorrektur", variable=self.correct, command=self._changed)\
             .grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 6))
         self.powers = []
         for i, channel in enumerate(("Rot", "Grün", "Blau")):
@@ -226,7 +227,7 @@ class PresetEditor(AppWindow):
         if existing:
             DialogButton(buttons, text='Löschen', command=self.delete, ink="#f2f2f2", disabled_ink="#727272").pack(side="left", padx=4)
         cancel = DialogButton(buttons, text='Abbrechen', command=self.cancel, ink="#f2f2f2", disabled_ink="#727272")
-        self.save_button = primary_button(buttons, text='Verfahren speichern', command=self.save)
+        self.save_button = primary_button(buttons, text='Verfahren speichern', command=self.save, width=-25)
         self.save_button.pack(side="right", padx=4)
         cancel.pack(side="right", padx=4)
         self.bind("<Escape>", lambda event: self.cancel())
