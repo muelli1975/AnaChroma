@@ -36,6 +36,19 @@ jobs:
     - name: Exercise desktop checks in the build interpreter
       run: python -c "import customtkinter;print(customtkinter.__version__)"
       shell: bash
+    - name: Record actual F1 text and button widths in both languages
+      run: |-
+        python - <<'PYTHON'
+        from pathlib import Path
+        p=Path('scripts/check_family_ui.py')
+        s=p.read_text()
+        old='assert hint._text_label.winfo_reqwidth() <= hint.winfo_width()-10'
+        assert s.count(old)==1
+        s=s.replace(old,'''print("F1", language, size, scale, hint._text_label.winfo_reqwidth(), hint._text_label.winfo_width(), hint.winfo_width(),flush=True)
+                                margins.append(hint.winfo_width()-hint._text_label.winfo_reqwidth())''')
+        p.write_text('margins=[]\n'+s+'\nassert margins and min(margins)>=10, margins\n')
+        PYTHON
+      shell: bash
     - name: Test square cancel buttons as specified in standard 0.8
       run: |-
         python - <<'PYTHON'
@@ -50,6 +63,12 @@ jobs:
       if: runner.os == 'Linux'
       run: xvfb-run -a -s "-screen 0 2560x1920x24" python scripts/check_family_ui.py
     - name: Render German and English precision editor at 100 and 150 percent
-      if: runner.os == 'Linux'
+      if: always()
       run: xvfb-run -a -s "-screen 0 2560x1920x24" python scripts/review_precision_editor.py
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: F1-layout
+        path: build/family-ui/*hover.png
+        retention-days: 3
     if: contains(github.event.head_commit.message, '[unix-recheck]')
