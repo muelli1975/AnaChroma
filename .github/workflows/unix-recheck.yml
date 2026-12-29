@@ -1,4 +1,4 @@
-name: AnaChroma 1.2 · macOS desktop recheck
+name: AnaChroma 1.2 · Apple Silicon desktop recheck
 'on':
   push:
     branches:
@@ -16,8 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-        - os: macos-15-intel
-          label: macOS_Intel
+        - os: macos-26
+          label: macOS_AppleSilicon
     runs-on: ${{ matrix.os }}
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -63,25 +63,6 @@ jobs:
     - name: Archive package (Linux/macOS)
       if: runner.os != 'Windows'
       run: tar -czf dist/AnaChroma_1.2_${{ matrix.label }}.tar.gz -C dist AnaChroma
-    - name: Test the extracted Intel package on Intel hardware
-      if: matrix.label == 'macOS_Intel'
-      shell: bash
-      run: |
-        set -euo pipefail
-        test "$(uname -m)" = x86_64
-        test "$(sysctl -n machdep.cpu.vendor)" = GenuineIntel
-        test "$(sysctl -in sysctl.proc_translated 2>/dev/null || true)" != 1
-        work="$(mktemp -d)"
-        tar -xzf "dist/AnaChroma_1.2_macOS_Intel.tar.gz" -C "$work"
-        app="$work/AnaChroma"
-        cd "$work"
-        for binary in "$app/AnaChroma" "$app/AnaChroma.app/Contents/MacOS/AnaChroma" "$app/tools/cielab/cielab"; do
-          lipo "$binary" -verify_arch x86_64
-        done
-        codesign --verify --deep --strict "$app/AnaChroma.app"
-        "$app/AnaChroma" --smoke-test
-        "$app/AnaChroma.app/Contents/MacOS/AnaChroma" --smoke-test
-        python "$GITHUB_WORKSPACE/scripts/smoke_cielab.py" "$app/tools/cielab"
     - name: Collect the exact archive and record its checksum
       shell: bash
       run: |
