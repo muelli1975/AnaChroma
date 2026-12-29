@@ -246,7 +246,6 @@ class AnaChromaApp(ctk.CTk):
 
         self.sidebar = ctk.CTkScrollableFrame(
             self.sidebar_container, width=310, fg_color=SECONDARY_BG, corner_radius=0,
-            scrollbar_button_color=BORDER, scrollbar_button_hover_color=HOVER_BG,
         )
         self.sidebar.grid(row=1, column=0, sticky="nsew")
         sidebar = self.sidebar

@@ -41,7 +41,6 @@ def configure_theme():
         "CTkSlider": dict(fg_color=BORDER, progress_color=GOLD, button_color=GOLD_HOVER,
                           button_hover_color=GOLD_HOVER),
         "CTkProgressBar": dict(fg_color=BORDER, progress_color=GOLD, border_color=BORDER),
-        "CTkScrollbar": dict(button_color=BORDER, button_hover_color=HOVER_BG),
         "DropdownMenu": dict(fg_color=SECONDARY_BG, hover_color=HOVER_BG, text_color=TEXT),
     }
     for name, style in styles.items():
