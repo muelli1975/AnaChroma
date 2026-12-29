@@ -90,7 +90,9 @@ with tempfile.TemporaryDirectory() as directory:
             secondary = app.previous_button
             set_busy = app._set_busy
         try:
-            assert app.title() == app_name + (" 1.1" if app_name == "AnaChroma" else " 1.2")
+            from importlib import import_module
+            version = import_module(app_name.lower()).__version__.removesuffix(".0")
+            assert app.title() == f"{app_name} – {version}"
             if app_name == "AnaChroma":
                 with patch.object(app, "navigate") as navigate:
                     app.preview_label.event_generate("<MouseWheel>", delta=120)

@@ -67,7 +67,7 @@ class AnaChromaApp(ctk.CTk):
             self.update_idletasks()
         self.attributes("-alpha", 0.0)
         install_tk_titlebars(self)
-        self.title(f"AnaChroma {__version__.removesuffix('.0')}")
+        self.title(f"AnaChroma – {__version__.removesuffix('.0')}")
         icon = resource_dir() / "assets" / "anachroma.ico"
         if icon.is_file():
             if sys.platform == "win32":
