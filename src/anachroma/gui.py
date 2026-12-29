@@ -59,7 +59,7 @@ class AnaChromaApp(ctk.CTk):
     def __init__(self):
         configure_theme()
         super().__init__()
-        ui.install(self)
+        ui.install(self, ctk_theme=ctk.ThemeManager.theme)
         ui_sidebar.install(self)
         _bind_entry_focus(self)
         self.withdraw()

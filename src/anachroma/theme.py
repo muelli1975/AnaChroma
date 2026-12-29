@@ -21,9 +21,6 @@ def configure_theme():
     import customtkinter as ctk
     ctk.set_appearance_mode("dark")
     theme = ctk.ThemeManager.theme
-    for font in theme["CTkFont"].values():
-        if isinstance(font, dict):
-            font["family"] = FONT_FAMILY
     styles = {
         "CTk": dict(fg_color=APP_BG),
         "CTkToplevel": dict(fg_color=APP_BG),
