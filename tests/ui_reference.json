@@ -1,0 +1,16 @@
+{
+  "app": "AnaChroma",
+  "run": 52816527640,
+  "exe_sha256": "c9ed9ab3244deb44da685185b6033410b74e7ece02e5be06ed58e593a075dff0",
+  "archive_sha256": "9774f6f6c7c78b6758b17059a33c6018db371b48e2ee1a2b1b9d1c877936fde1",
+  "seconds": [
+    1.109,
+    0.625,
+    0.719,
+    0.968,
+    0.656,
+    0.672
+  ],
+  "mode": "probe",
+  "workflow_commit": "94833c059997f1e1816f1b4dcf91c157a1e9cda6"
+}
