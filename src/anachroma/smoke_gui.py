@@ -18,8 +18,15 @@ class PackagedSmokeCheck:
             if app.preview_image is None or app.preview_photo is None:
                 return False
             w, h = app.preview_image.size
-            if not (0 < w <= 1024 and abs(w/h-16/9) < .01) or app.inputs is not None:
-                self.failures.append("Bundled SBS preview contract failed")
+            # Linear previews follow the panel. CIELab and pre-map requests use 1024.
+            method = app.draft or app.selected_method()
+            edge = app.preview_edge
+            panel = app.preview_panel
+            limit = 1024
+            if method.mode != "cielab" and panel.winfo_ismapped():
+                limit = min(1600, max(panel.winfo_width(), panel.winfo_height()))
+            if not (0 < w <= edge == limit and 0 < h <= edge and abs(w/h-16/9) < .01) or app.inputs is not None:
+                self.failures.append(f"Bundled SBS preview contract failed: {w}x{h}, requested {edge}, expected {limit}, {method.mode}")
                 return True
             if not all(find_tool(name) for name in ("cielab", "exiftool")):
                 self.failures.append("Packaged CIELab or ExifTool is missing")
