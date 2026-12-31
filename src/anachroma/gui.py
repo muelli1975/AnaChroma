@@ -202,15 +202,15 @@ class AnaChromaApp(ctk.CTk):
     def _section(self, parent, text):
         frame = ctk.CTkFrame(parent, fg_color="transparent", corner_radius=0)
         frame.pack(fill="x")
-        ctk.CTkLabel(frame, text=text, font=(FONT_FAMILY, 16, "bold"), anchor="w").pack(fill="x", padx=20, pady=(14, 8))
+        ctk.CTkLabel(frame, text=text, font=(FONT_FAMILY, 16, "bold"), anchor="w").pack(fill="x", padx=ui.INSET, pady=(ui.INSET, ui.GAP_CONTROL))
         return frame
 
     def _sidebar_separator(self, parent, row):
         # A native frame keeps the 1 px rule visible under Tk scaling.
         separator = tk.Frame(parent, height=1, bg=BORDER, bd=0, highlightthickness=0)
-        separator.grid(row=row, column=0, columnspan=2, sticky="ew", padx=round(parent._apply_widget_scaling(20)))
+        separator.grid(row=row, column=0, columnspan=2, sticky="ew", padx=round(parent._apply_widget_scaling(ui.INSET)))
         parent.bind("<Configure>", lambda _: separator.grid_configure(
-            padx=round(parent._apply_widget_scaling(20))), add="+")
+            padx=round(parent._apply_widget_scaling(ui.INSET))), add="+")
         separator.grid_propagate(False)
         return separator
 
@@ -228,14 +228,14 @@ class AnaChromaApp(ctk.CTk):
         self.sidebar_header.grid_columnconfigure(0, weight=1)
         ctk.CTkLabel(self.sidebar_header, text="AnaChroma", font=(FONT_FAMILY, 26, "bold"),
                      text_color=GOLD_HOVER, anchor="w").grid(
-            row=0, column=0, sticky="ew", padx=(20, 8), pady=(20, 2))
+            row=0, column=0, sticky="ew", padx=(ui.INSET, ui.GAP_CONTROL), pady=(ui.INSET, ui.GAP_LABEL))
         self.language_menu = ui_widgets.CTkOptionMenu(self.sidebar_header, values=["Deutsch", "English"], width=96,
                                               command=self._language_changed)
-        self.language_menu.grid(row=0, column=1, sticky="e", padx=(0, 20), pady=(20, 2))
+        self.language_menu.grid(row=0, column=1, sticky="e", padx=(0, ui.INSET), pady=(ui.INSET, ui.GAP_LABEL))
         self.language_menu.set("English" if self.language == "en" else "Deutsch")
         ctk.CTkLabel(self.sidebar_header, text="Hochwertige Anaglyphen aus SBS-Bildern", text_color=MUTED,
                      font=(FONT_FAMILY, 14), anchor="w", wraplength=298, justify="left").grid(
-            row=1, column=0, columnspan=2, sticky="ew", padx=20, pady=(0, 14))
+            row=1, column=0, columnspan=2, sticky="ew", padx=ui.INSET, pady=(0, ui.INSET))
         self.header_separator = self._sidebar_separator(self.sidebar_header, 2)
 
         self.sidebar = ctk.CTkScrollableFrame(
@@ -245,56 +245,56 @@ class AnaChromaApp(ctk.CTk):
         sidebar = self.sidebar
         entry = self._section(sidebar, "Eingabe")
         load_row = ctk.CTkFrame(entry, fg_color="transparent")
-        load_row.pack(fill="x", padx=20, pady=4)
+        load_row.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL)
         load_row.grid_columnconfigure((0, 1), weight=1)
         self.file_button = self._button(load_row, "Einzelbild…", self.open_file, width=120)
-        self.file_button.grid(row=0, column=0, sticky="ew", padx=(0, 4))
+        self.file_button.grid(row=0, column=0, sticky="ew", padx=(0, ui.HALF_CONTROL))
         self.folder_button = self._button(load_row, "Bildordner…", self.open_folder, width=120)
-        self.folder_button.grid(row=0, column=1, sticky="ew", padx=(4, 0))
+        self.folder_button.grid(row=0, column=1, sticky="ew", padx=(ui.HALF_CONTROL, 0))
         self.input_label = ctk.CTkLabel(entry, text="Keine Bilder gewählt", anchor="w", justify="left",
                                        text_color=MUTED, wraplength=266)
-        self.input_label.pack(fill="x", padx=20, pady=4)
+        self.input_label.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL)
         self.recursive_box = ui_widgets.CTkCheckBox(entry, text="Unterordner mitverarbeiten", variable=self.recursive,
                                           fg_color=GOLD, command=self._recursive_changed)
-        self.recursive_box.pack(anchor="w", padx=20, pady=(8, 12))
+        self.recursive_box.pack(anchor="w", padx=ui.INSET, pady=(ui.GAP_CONTROL, ui.INSET))
         output = self._section(sidebar, "Ausgabe")
         self.output_checkbox = ui_widgets.CTkCheckBox(output, text="Unterordner im Programmordner\nverwenden",
             variable=self.use_program_output, command=self._output_changed, fg_color=GOLD)
-        self.output_checkbox.pack(anchor="w", padx=20, pady=(0, 8))
+        self.output_checkbox.pack(anchor="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
         self.custom_output_label = ctk.CTkLabel(output, text="Eigener Ausgabeordner", text_color=MUTED, anchor="w")
-        self.custom_output_label.pack(fill="x", padx=20, pady=(0, 3))
+        self.custom_output_label.pack(fill="x", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         self.output_button = self._button(output, "Auswählen", self.choose_output)
-        self.output_button.pack(fill="x", padx=20, pady=4)
+        self.output_button.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL)
         self.output_label = ctk.CTkLabel(output, text="–", text_color=DISABLED,
                                        wraplength=270, justify="left", anchor="w")
-        self.output_label.pack(fill="x", padx=20, pady=4)
-        ctk.CTkLabel(output, text="Ausgabeziel", anchor="w").pack(fill="x", padx=20, pady=(4, 0))
+        self.output_label.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL)
+        ctk.CTkLabel(output, text="Ausgabeziel", anchor="w").pack(fill="x", padx=ui.INSET, pady=(ui.GAP_LABEL, 0))
         self.output_status = ctk.CTkLabel(output, text="", text_color=TEXT,
                                         wraplength=270, justify="left", anchor="w")
-        self.output_status.pack(fill="x", padx=20, pady=(0, 4))
+        self.output_status.pack(fill="x", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         self.quality_box = ui_widgets.CTkCheckBox(output, text="JPEG-Qualität 95 für Druck/Archiv", variable=self.quality95, fg_color=GOLD)
-        self.quality_box.pack(anchor="w", padx=20, pady=(8, 12))
+        self.quality_box.pack(anchor="w", padx=ui.INSET, pady=(ui.GAP_CONTROL, ui.INSET))
         methods = self._section(sidebar, "Anaglyph")
-        ctk.CTkLabel(methods, text="Verfahren", anchor="w").pack(fill="x", padx=20)
+        ctk.CTkLabel(methods, text="Verfahren", anchor="w").pack(fill="x", padx=ui.INSET)
         self.method_menu = ui_widgets.CTkOptionMenu(methods, lines=2, height=46, variable=self.method_var, values=[""],
                                            command=self._method_changed)
-        self.method_menu.pack(fill="x", padx=20, pady=4)
+        self.method_menu.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL)
         self.edit_button = self._button(methods, "Bearbeiten…", self.edit_custom)
-        self.edit_button.pack(fill="x", padx=20, pady=4)
-        ctk.CTkLabel(methods, text="Größe", anchor="w").pack(fill="x", padx=20, pady=(8, 0))
+        self.edit_button.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL)
+        ctk.CTkLabel(methods, text="Größe", anchor="w").pack(fill="x", padx=ui.INSET, pady=(ui.GAP_CONTROL, 0))
         self.size_menu = ui_widgets.CTkOptionMenu(methods, variable=self.size_display, values=list(SIZE_LABELS),
                                          command=self._size_selected)
-        self.size_menu.pack(fill="x", padx=20, pady=4)
+        self.size_menu.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL)
         self.custom_size = ctk.CTkFrame(methods, fg_color="transparent")
         self.long_radio = ctk.CTkRadioButton(self.custom_size, text="lange Seite", variable=self.edge_var, value="long", fg_color=GOLD)
-        self.long_radio.pack(anchor="w", pady=3)
+        self.long_radio.pack(anchor="w", pady=ui.HALF_CONTROL)
         self.short_radio = ctk.CTkRadioButton(self.custom_size, text="kurze Seite", variable=self.edge_var, value="short", fg_color=GOLD)
-        self.short_radio.pack(anchor="w", pady=3)
+        self.short_radio.pack(anchor="w", pady=ui.HALF_CONTROL)
         size_row = ctk.CTkFrame(self.custom_size, fg_color="transparent")
-        size_row.pack(fill="x", pady=4)
+        size_row.pack(fill="x", pady=ui.HALF_CONTROL)
         self.pixel_entry = ctk.CTkEntry(size_row, textvariable=self.pixel_var, width=125)
         self.pixel_entry.pack(side="left")
-        ctk.CTkLabel(size_row, text="px").pack(side="left", padx=8)
+        ctk.CTkLabel(size_row, text="px").pack(side="left", padx=ui.GAP_CONTROL)
         self.size_anchor = ctk.CTkFrame(methods, height=6, fg_color="transparent")
         self.size_anchor.pack(fill="x")
         self.sidebar_bottom = ctk.CTkFrame(self.sidebar_container, fg_color=SECONDARY_BG, corner_radius=0)
@@ -305,49 +305,49 @@ class AnaChromaApp(ctk.CTk):
         job_controls.grid(row=1, column=0, sticky="ew")
         jobs = self._section(job_controls, "Verarbeitung")
         export_row = ctk.CTkFrame(jobs, fg_color="transparent")
-        export_row.pack(fill="x", padx=20, pady=(0, 4))
+        export_row.pack(fill="x", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
         self.export_summary = ctk.CTkLabel(export_row, text="", anchor="w", justify="left", wraplength=175)
         self.export_summary.pack(side="left", fill="x", expand=True)
         self.export_button = self._button(export_row, "Auswählen", self.choose_export_methods, width=84)
-        self.export_button.pack(side="right", padx=(4, 0))
+        self.export_button.pack(side="right", padx=(ui.HALF_CONTROL, 0))
         self.action_button = self._button(jobs, "Bild speichern", self.primary_action, primary=True, height=38)
-        self.action_button.pack(fill="x", padx=20, pady=4)
+        self.action_button.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL)
         self.save_button = self._button(jobs, "Aktuelles Bild speichern", lambda: self.start_export(False))
-        self.save_button.pack(fill="x", padx=20, pady=4)
+        self.save_button.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL)
         self.all_button = self.action_button
         self.cancel_button = self._button(jobs, "Abbrechen", self.cancel_job, role="danger")
-        self.cancel_button.pack(fill="x", padx=20, pady=(4, 16))
+        self.cancel_button.pack(fill="x", padx=ui.INSET, pady=(ui.GAP_LABEL, ui.GAP_SECTION))
         right = ctk.CTkFrame(self, fg_color=APP_BG, corner_radius=0)
-        right.grid(row=0, column=1, sticky="nsew", padx=14, pady=14)
+        right.grid(row=0, column=1, sticky="nsew", padx=ui.INSET, pady=ui.INSET)
         right.grid_rowconfigure(2, weight=1)
         right.grid_columnconfigure(0, weight=1)
         self.filename = ctk.CTkLabel(right, text="Kein Bild geladen", anchor="w", font=(FONT_FAMILY, 16), wraplength=760)
-        self.filename.grid(row=0, column=0, sticky="ew", pady=(0, 2))
+        self.filename.grid(row=0, column=0, sticky="ew", pady=(0, ui.GAP_LABEL))
         self.preview_note = ctk.CTkLabel(right, text="", anchor="w", text_color=MUTED)
-        self.preview_note.grid(row=1, column=0, sticky="ew", pady=(0, 8))
+        self.preview_note.grid(row=1, column=0, sticky="ew", pady=(0, ui.GAP_CONTROL))
         self.preview_panel = ctk.CTkFrame(right, fg_color=PREVIEW_BG, corner_radius=0)
         self.preview_panel.grid(row=2, column=0, sticky="nsew")
         self.preview_panel.grid_columnconfigure(0, weight=1)
         self.preview_panel.grid_rowconfigure(0, weight=1)
         self.preview_label = tk.Label(self.preview_panel, text="Datei oder Ordner laden", fg=MUTED, bg=PREVIEW_BG,
                                       font=(FONT_FAMILY, 13), borderwidth=0, highlightthickness=0)
-        self.preview_label.grid(row=0, column=0, sticky="nsew", padx=12, pady=12)
+        self.preview_label.grid(row=0, column=0, sticky="nsew", padx=ui.INSET, pady=ui.INSET)
         self.preview_panel.bind("<Configure>", self._preview_resize)
         nav = ctk.CTkFrame(right, fg_color="transparent")
-        nav.grid(row=3, column=0, sticky="ew", pady=10)
+        nav.grid(row=3, column=0, sticky="ew", pady=ui.GAP_CONTROL)
         self.previous_button = self._button(nav, "Vorheriges Bild", lambda: self.navigate(-1), width=150)
         self.previous_button.pack(side="left")
         self.next_button = self._button(nav, "Nächstes Bild", lambda: self.navigate(1), width=150)
         self.next_button.pack(side="right")
         self.shortcuts_button = self._button(nav, "F1 · Bedienhilfe", self.show_shortcuts, width=112, height=28)
-        self.shortcuts_button.pack(side="left", expand=True, padx=8)
+        self.shortcuts_button.pack(side="left", expand=True, padx=ui.GAP_CONTROL)
         footer = ctk.CTkFrame(self, fg_color=SECONDARY_BG, corner_radius=0)
         footer.grid(row=1, column=0, columnspan=2, sticky="ew")
         self.progress = ctk.CTkProgressBar(footer, progress_color=GOLD)
-        self.progress.pack(fill="x", padx=16, pady=(12, 4))
+        self.progress.pack(fill="x", padx=ui.INSET, pady=(ui.INSET, ui.GAP_LABEL))
         self.progress.set(0)
         self.status = ctk.CTkLabel(footer, text="Bereit.", anchor="w", wraplength=1080, justify="left")
-        self.status.pack(fill="x", padx=16, pady=(0, 10))
+        self.status.pack(fill="x", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
         ico = resource_dir()/"assets"/"anachroma.ico"
         if ico.is_file():
             try:
@@ -399,7 +399,7 @@ class AnaChromaApp(ctk.CTk):
     def _size_changed(self):
         self.size_display.set(self.t(self.size_var.get()))
         if self.size_var.get() == "Benutzerdefiniert":
-            self.custom_size.pack(fill="x", padx=20, pady=4, before=self.size_anchor)
+            self.custom_size.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL, before=self.size_anchor)
         else:
             self.custom_size.pack_forget()
 
@@ -425,7 +425,7 @@ class AnaChromaApp(ctk.CTk):
         folder_mode = self.inputs is not None and self.inputs.folder_input
         self.action_button.configure(text=self.t("Alle verarbeiten" if folder_mode else "Bild speichern"))
         if folder_mode:
-            self.save_button.pack(fill="x", padx=20, pady=4, before=self.cancel_button)
+            self.save_button.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL, before=self.cancel_button)
         else:
             self.save_button.pack_forget()
         if self.inputs:

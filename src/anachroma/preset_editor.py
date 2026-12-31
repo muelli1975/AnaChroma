@@ -1,5 +1,6 @@
 """Visible, anaglyph-focused editor: exact coefficients plus live controls."""
 from __future__ import annotations
+from . import ui_standard as ui
 from . import ui_ctk as ui_widgets
 from .dialog_buttons import DialogButton, primary_button
 from dataclasses import replace
@@ -38,7 +39,7 @@ class NumberControl(ctk.CTkFrame):
             self.slider = ctk.CTkSlider(self, width=self.slider_width, height=14, from_=lower, to=upper,
                 button_color=GOLD_HOVER, button_hover_color=GOLD_HOVER, progress_color=GOLD,
                 command=self._slide)
-            self.slider.pack(side="left" if horizontal else "top", fill="x", expand=horizontal, padx=6, pady=3)
+            self.slider.pack(side="left" if horizontal else "top", fill="x", expand=horizontal, padx=ui.HALF_CONTROL, pady=ui.HALF_CONTROL)
             self.slider.bind("<Button-1>", self._focus_slider, add="+")
             self.slider.bind("<MouseWheel>", self._wheel)
             self.slider.bind("<Button-4>", self._wheel)
@@ -160,76 +161,76 @@ class PresetEditor(AppWindow):
         self.grid_columnconfigure(0, weight=1)
         self.grid_rowconfigure(0, weight=1)
         body = self.body = ctk.CTkFrame(self, fg_color="transparent")
-        body.grid(row=0, column=0, sticky="nsew", padx=16, pady=(12, 6))
+        body.grid(row=0, column=0, sticky="nsew", padx=ui.INSET, pady=(ui.INSET, ui.GAP_LABEL))
         body.grid_columnconfigure(0, weight=1)
         body.grid_rowconfigure(0, weight=1)
         content = ctk.CTkFrame(body, fg_color="transparent")
         content.grid(row=0, column=0, sticky="nsew")
         content.grid_columnconfigure((0, 1), weight=1, uniform="matrix")
         identity = ctk.CTkFrame(content, fg_color="transparent")
-        identity.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 8))
+        identity.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, ui.GAP_CONTROL))
         identity.grid_columnconfigure(1, weight=1)
         self.name = tk.StringVar(value=self.base.name)
         self.suffix = tk.StringVar(value=self.base.suffix)
         for row, label, variable in ((0, "Name", self.name), (1, "Dateinamenssuffix", self.suffix)):
-            ctk.CTkLabel(identity, text=label).grid(row=row, column=0, padx=(0, 8), sticky="w")
-            ctk.CTkEntry(identity, textvariable=variable).grid(row=row, column=1, sticky="ew", pady=3)
+            ctk.CTkLabel(identity, text=label).grid(row=row, column=0, padx=(0, ui.GAP_CONTROL), sticky="w")
+            ctk.CTkEntry(identity, textvariable=variable).grid(row=row, column=1, sticky="ew", pady=ui.HALF_CONTROL)
         self.templates = {m.name: m for m in BUILTINS if m.editable}
         ctk.CTkLabel(identity, text="Vorlage").grid(row=2, column=0, sticky="w")
         self.template = ui_widgets.CTkOptionMenu(identity, values=list(self.templates), command=self._template)
-        self.template.grid(row=2, column=1, sticky="ew", pady=3)
+        self.template.grid(row=2, column=1, sticky="ew", pady=ui.HALF_CONTROL)
         self.template.set(method.name if method.builtin else "Vorlage wählen…")
         self.controls = []
         for side, values in enumerate((self.base.left, self.base.right)):
             grid = ctk.CTkFrame(content, fg_color="transparent")
-            grid.grid(row=1, column=side, sticky="nsew", padx=(0, 10) if side == 0 else (10, 0))
+            grid.grid(row=1, column=side, sticky="nsew", padx=(0, ui.HALF_SECTION) if side == 0 else (ui.HALF_SECTION, 0))
             ctk.CTkLabel(grid, text="Matrix links" if side == 0 else "Matrix rechts", font=(FONT_FAMILY, 16, "bold"))\
-                .grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, 4))
+                .grid(row=0, column=0, columnspan=4, sticky="w", pady=(0, ui.GAP_LABEL))
             for col, channel in enumerate(("Rot", "Grün", "Blau"), 1):
                 ctk.CTkLabel(grid, text=f"Eingang {channel}", height=22, text_color=MUTED).grid(row=1, column=col)
                 grid.grid_columnconfigure(col, weight=1)
             controls = []
             for row, channel in enumerate(("Rot", "Grün", "Blau")):
-                ctk.CTkLabel(grid, text=f"Ausgabe\n{channel}", text_color=MUTED).grid(row=row+2, column=0, padx=(0, 4))
+                ctk.CTkLabel(grid, text=f"Ausgabe\n{channel}", text_color=MUTED).grid(row=row+2, column=0, padx=(0, ui.GAP_LABEL))
                 cells = []
                 for col in range(3):
                     cell = NumberControl(grid, values[row][col], self._changed, lower=-.5, upper=1.5, width=90)
-                    cell.grid(row=row+2, column=col+1, sticky="ew", padx=2, pady=3)
+                    cell.grid(row=row+2, column=col+1, sticky="ew", padx=2, pady=ui.HALF_CONTROL)
                     cells.append(cell)
                 controls.append(cells)
             self.controls.append(controls)
         self.linear = tk.BooleanVar(value=self.base.mode == "linear")
         ui_widgets.CTkCheckBox(content, text="In linearem Licht berechnen", variable=self.linear,
-                       command=self._changed).grid(row=2, column=0, columnspan=2, sticky="w", pady=(12, 10))
+                       command=self._changed).grid(row=2, column=0, columnspan=2, sticky="w", pady=(ui.INSET, ui.GAP_CONTROL))
         correction = ctk.CTkFrame(content, fg_color="transparent")
         correction.grid(row=3, column=0, columnspan=2, sticky="ew")
         correction.grid_columnconfigure((0, 1, 2), weight=1)
         self.correct = tk.BooleanVar(value=self.base.correct_rgb)
         ui_widgets.CTkCheckBox(correction, text="Farbkorrektur", variable=self.correct, command=self._changed)\
-            .grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, 6))
+            .grid(row=0, column=0, columnspan=3, sticky="w", pady=(0, ui.GAP_LABEL))
         self.powers = []
         for i, channel in enumerate(("Rot", "Grün", "Blau")):
-            ctk.CTkLabel(correction, text=channel, height=22).grid(row=1, column=i, sticky="w", padx=4)
+            ctk.CTkLabel(correction, text=channel, height=22).grid(row=1, column=i, sticky="w", padx=ui.HALF_CONTROL)
             control = NumberControl(correction, self.base.powers[i], self._changed,
                                     lower=.625, upper=1.25, positive=True, horizontal=True, width=180)
             control.grid(row=2, column=i, padx=2, sticky="ew")
             self.powers.append(control)
         ctk.CTkLabel(content, text="Mausrad: ausgewählten Wert fein ändern.",
                        text_color=MUTED, anchor="w").grid(
-                           row=4, column=0, columnspan=2, sticky="ew", pady=(8, 0))
+                           row=4, column=0, columnspan=2, sticky="ew", pady=(ui.GAP_CONTROL, 0))
         footer = self.footer = ctk.CTkFrame(self, fg_color="transparent")
-        footer.grid(row=1, column=0, sticky="ew", padx=16, pady=(0, 12))
+        footer.grid(row=1, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.INSET))
         self.error = ctk.CTkLabel(footer, text="", height=18, text_color=DANGER, wraplength=660, justify="left")
         self.error.pack(fill="x")
         buttons = ctk.CTkFrame(footer, fg_color="transparent")
         buttons.pack(fill="x")
-        DialogButton(buttons, text='Zurücksetzen', command=self.reset, ink="#f2f2f2", disabled_ink="#727272").pack(side="left", padx=4)
+        DialogButton(buttons, text='Zurücksetzen', command=self.reset, ink="#f2f2f2", disabled_ink="#727272").pack(side="left", padx=ui.HALF_CONTROL)
         if existing:
-            DialogButton(buttons, text='Löschen', command=self.delete, ink="#f2f2f2", disabled_ink="#727272").pack(side="left", padx=4)
+            DialogButton(buttons, text='Löschen', command=self.delete, ink="#f2f2f2", disabled_ink="#727272").pack(side="left", padx=ui.HALF_CONTROL)
         cancel = DialogButton(buttons, text='Abbrechen', command=self.cancel, ink="#f2f2f2", disabled_ink="#727272")
         self.save_button = primary_button(buttons, text='Verfahren speichern', command=self.save, width=-25)
-        self.save_button.pack(side="right", padx=4)
-        cancel.pack(side="right", padx=4)
+        self.save_button.pack(side="right", padx=ui.HALF_CONTROL)
+        cancel.pack(side="right", padx=ui.HALF_CONTROL)
         self.bind("<Escape>", lambda event: self.cancel())
         self.name.trace_add("write", lambda *_: self._changed())
         self.suffix.trace_add("write", lambda *_: self._changed())

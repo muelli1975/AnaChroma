@@ -1,4 +1,5 @@
 """Small local checklist; preview selection and export selection are independent."""
+from . import ui_standard as ui
 from . import ui_ctk as ui_widgets
 from .dialog_buttons import DialogButton, primary_button
 import tkinter as tk
@@ -20,25 +21,25 @@ class ExportSelection(AppWindow):
         self.grid_rowconfigure(1, weight=1)
         self.current = tk.BooleanVar(value=app.export_ids is None)
         ui_widgets.CTkCheckBox(self, text=app.t("Aktuelles Verfahren verwenden"), variable=self.current,
-                       command=self._state).grid(row=0, column=0, sticky="w", padx=18, pady=16)
+                       command=self._state).grid(row=0, column=0, sticky="w", padx=ui.INSET, pady=ui.INSET)
         listing = ctk.CTkScrollableFrame(self, fg_color=SECONDARY_BG)
-        listing.grid(row=1, column=0, sticky="nsew", padx=18)
+        listing.grid(row=1, column=0, sticky="nsew", padx=ui.INSET)
         listing.grid_columnconfigure(0, weight=1)
         selected = app.export_ids or (app.selected_method().id,)
         self.choices = []
         for label, method in app.methods.items():
             variable = tk.BooleanVar(value=method.id in selected)
             box = ui_widgets.CTkCheckBox(listing, text=label, variable=variable, command=self._state)
-            box.grid(row=len(self.choices), column=0, sticky="w", padx=8, pady=5)
+            box.grid(row=len(self.choices), column=0, sticky="w", padx=ui.GAP_CONTROL, pady=ui.HALF_CONTROL)
             self.choices.append((method.id, variable, box))
         self.note = ctk.CTkLabel(self, text="", text_color=MUTED)
-        self.note.grid(row=2, column=0, sticky="ew", padx=18, pady=8)
+        self.note.grid(row=2, column=0, sticky="ew", padx=ui.INSET, pady=ui.GAP_CONTROL)
         buttons = ctk.CTkFrame(self, fg_color="transparent")
-        buttons.grid(row=3, column=0, sticky="ew", padx=18, pady=(0, 16))
+        buttons.grid(row=3, column=0, sticky="ew", padx=ui.INSET, pady=(0, ui.GAP_SECTION))
         cancel = DialogButton(buttons, text=app.t('Abbrechen'), command=self.cancel, ink="#f2f2f2", disabled_ink="#727272")
         self.apply_button = primary_button(buttons, text=app.t('Übernehmen'), command=self.apply)
-        self.apply_button.pack(side="right", padx=4)
-        cancel.pack(side="right", padx=4)
+        self.apply_button.pack(side="right", padx=ui.HALF_CONTROL)
+        cancel.pack(side="right", padx=ui.HALF_CONTROL)
         self.bind("<Escape>", lambda event: self.cancel())
         self._state()
         self.finish_opening()
