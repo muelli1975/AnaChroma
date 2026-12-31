@@ -40,8 +40,12 @@ class GuidePanels(tk.Frame):
         self.canvas.grid(row=0, column=0, sticky='nsew')
         self.scrollbar = _guide_scrollbar(self, self.canvas.yview)
         self.canvas.configure(yscrollcommand=self.scrollbar.set)
-        self.body = tk.Frame(self.canvas, bg=PANEL_BG)
-        self.window_item = self.canvas.create_window(0, 0, anchor='nw', window=self.body)
+        # At ordinary sizes place the section directly in the grid, with
+        # the canvas underneath. Only scroll overflowing content.
+        self.body = tk.Frame(self, bg=SECONDARY_BG)
+        self.body.grid(row=0, column=0, sticky='new')
+        self.window_item = None
+        self.grid_propagate(False)
         tk_scale = self.winfo_fpixels('1i') / 96
         self.scale = tk_scale
         self.text_font = font.nametofont('TkDefaultFont')
@@ -107,7 +111,8 @@ class GuidePanels(tk.Frame):
         if width <= 1 or self.layout_width == width:
             return
         self.layout_width = width
-        self.canvas.itemconfigure(self.window_item, width=width)
+        if self.window_item is not None:
+            self.canvas.itemconfigure(self.window_item, width=width)
         available = width - self.gutter
         if available >= self.keys + self.actions:
             for (key, label), text in zip(self.rows, self.key_texts):
@@ -149,16 +154,21 @@ class GuidePanels(tk.Frame):
         # then can wrap a second line which keeps the scrollbar visible.
         if self.canvas.winfo_height() <= 1:
             return
-        self.canvas.configure(scrollregion=self.canvas.bbox(self.window_item))
-        # At natural width the known single-line layout must not depend
-        # on the initial height of a not-yet-mapped scrollbar.
-        fits = self.winfo_width() >= self.content_width and self.winfo_height() >= self.natural_height
-        needed = not fits and self.body.winfo_reqheight() > self.canvas.winfo_height()
-        if needed and not self.scrollbar.winfo_manager():
+        needed = self.body.winfo_reqheight() > self.winfo_height()
+        if needed and self.window_item is None:
+            self.body.grid_remove()
+            self.window_item = self.canvas.create_window(0, 0, anchor='nw', window=self.body,
+                                                         width=self.canvas.winfo_width())
             self.scrollbar.grid(row=0, column=1, sticky='ns')
-        elif not needed and self.scrollbar.winfo_manager():
+        elif not needed and self.window_item is not None:
+            self.canvas.delete(self.window_item)
+            self.window_item = None
             self.scrollbar.grid_remove()
+            self.canvas.configure(scrollregion='')
             self.canvas.yview_moveto(0)
+            self.body.grid()
+        if self.window_item is not None:
+            self.canvas.configure(scrollregion=self.canvas.bbox(self.window_item))
 
     def destroy(self):
         if self.pending_scroll is not None:
@@ -205,8 +215,8 @@ def show_guide(parent, title, groups):
     view = width - 2 * inset
     panels.arrange(view)
     dialog.update_idletasks()
-    panels.natural_height = panels.body.winfo_reqheight()
-    height = min(max_height, panels.natural_height + heading.winfo_reqheight()
+    panels.configure(width=view, height=panels.body.winfo_reqheight())
+    height = min(max_height, panels.body.winfo_reqheight() + heading.winfo_reqheight()
                  + 2 * inset + px(ui.GAP_CONTROL) + px(ui.GAP_LABEL))
     x = max(0, min(dialog.winfo_screenwidth() - width, parent.winfo_rootx() + (parent.winfo_width() - width) // 2))
     y = max(0, min(dialog.winfo_screenheight() - height - px(48), parent.winfo_rooty() + (parent.winfo_height() - height) // 2))
@@ -224,6 +234,7 @@ def show_guide(parent, title, groups):
     panels.canvas.bind('<Configure>', panels._resize)
     panels.body.bind('<Configure>', panels.schedule_scroll)
     panels.update_scroll()
+    panels.body.lift()
     dialog.update_idletasks()
     dialog.attributes('-alpha', 1)
     dialog.focus_set()
