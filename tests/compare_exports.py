@@ -13,8 +13,8 @@ from PIL import Image
 
 def render(root, portable, work):
     sys.path.insert(0, str(root/"src"))
-    from anachroma import export, worker, inputs, matrices, resources
-    for module in (export, worker, inputs, matrices, resources):
+    from anachroma import export, worker, inputs, matrices, resources, settings
+    for module in (export, worker, inputs, matrices, resources, settings):
         assert Path(module.__file__).resolve().is_relative_to(root), module.__file__
     resources.app_dir = lambda: portable
     native = resources.find_tool("cielab")
@@ -22,7 +22,22 @@ def render(root, portable, work):
     methods = tuple(m for m in matrices.BUILTINS if m.mode == "cielab" or "Cosima" in m.name)
     assert len(methods) >= 3
     folder = work/"source"
-    result = {}
+    # Test persistent values and legacy configuration separately from image output.
+    path = work / "settings.json"
+    defaults = settings.load_settings(path)
+    expected = dict(last_input="", output="", recursive=False, language="de", use_program_output=True)
+    assert vars(defaults) == expected
+    legacy = dict(last_input="Bilder/Überblick", output="Ausgabe/Été", language="en", recursive=True)
+    path.write_text(json.dumps(legacy), encoding="utf-8")
+    loaded = settings.load_settings(path)
+    assert vars(loaded) == dict(legacy, use_program_output=False)
+    settings.save_settings(path, loaded)
+    persisted = json.loads(path.read_text(encoding="utf-8"))
+    assert persisted == vars(loaded) == vars(settings.load_settings(path))
+    path.write_text("{", encoding="utf-8")
+    assert vars(settings.load_settings(path)) == expected
+    assert path.read_text(encoding="utf-8") == "{"
+    result = {"settings": [expected, persisted]}
     for mode, path, size, dims in (
         ("one", folder/"lr.png", export.SizeSpec(), (96,64)),
         ("both", folder, export.SizeSpec("Benutzerdefiniert","long",72), (72,48)),
