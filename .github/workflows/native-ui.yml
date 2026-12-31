@@ -9,6 +9,32 @@ permissions:
 env:
   OPENBLAS_NUM_THREADS: '1'
 jobs:
+  inspect-frames:
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[frame-test]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+    - name: Fetch desktop proof from the specified native run
+      env:
+        GH_TOKEN: ${{ github.token }}
+        NOTE: ${{ github.event.head_commit.message }}
+      run: |
+        set -euo pipefail
+        [[ $NOTE =~ \[frame-test\]\ ([0-9]+)\ ([0-9]+)\ ([0-9a-f]{64}) ]]
+        run=${BASH_REMATCH[1]}
+        artifact=${BASH_REMATCH[2]}
+        digest=${BASH_REMATCH[3]}
+        info=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact")
+        [[ $(jq -r '.workflow_run.id' <<< "$info") == "$run" ]]
+        [[ $(jq -r '.name' <<< "$info") == AnaChroma-*-Desktop ]]
+        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > frames.zip
+        echo "$digest  frames.zip" | sha256sum --check
+        python3 -m zipfile -e frames.zip frames
+    - run: python3 -m pip install pillow==11.3.0 numpy==2.4.1
+    - run: python3 -I tests/inspect_focus_frames.py
   identity:
     if: github.event.repository.private == false && contains(github.event.head_commit.message, '[identity-test]')
     runs-on: ubuntu-24.04
