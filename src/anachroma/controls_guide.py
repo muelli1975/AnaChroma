@@ -39,7 +39,12 @@ class GuidePanels(tk.Frame):
         self.scrollbar = _guide_scrollbar(self, self.canvas.yview)
         self.canvas.configure(yscrollcommand=self.scrollbar.set)
         self.body = tk.Frame(self.canvas, bg=PANEL_BG)
-        self.window_item = self.canvas.create_window(0, 0, anchor='nw', window=self.body)
+        # The two-row guide normally needs no scrolling. Keep it in the
+        # regular Tk layout until the viewport is actually too short.
+        self.body.pack(fill='x')
+        self.canvas.pack_propagate(False)
+        self.window_item = None
+        self.natural_width = 0
         tk_scale = self.winfo_fpixels('1i') / 96
         self.scale = tk_scale
         self.text_font = font.nametofont('TkDefaultFont')
@@ -105,7 +110,7 @@ class GuidePanels(tk.Frame):
         parent.bind('<Button-5>', lambda event: self.scroll(event, 1))
 
     def _resize(self, event):
-        if not self.opening:
+        if not self.opening and event.width > 1:
             # Measure at the full viewport first, including after widening a
             # previously scrollable guide. The bar must not cause its own overflow.
             self.arrange(event.width, event.width)
@@ -130,6 +135,7 @@ class GuidePanels(tk.Frame):
         available = width - 2 * self.px(ui.GAP_CONTROL) - 2
         for heading in self.headings:
             heading.configure(wraplength=width)
+        full = canvas_width >= self.natural_width
         for panel in self.panels:
             rows = [(key, action, text) for (key, action), text in zip(self.rows, self.key_texts)
                     if key.master is panel]
@@ -138,10 +144,12 @@ class GuidePanels(tk.Frame):
             keys = max((self.bold.measure(line) for text in rendered for line in text.splitlines()), default=0)
             keys = min(keys, limit)
             for (key, action, _), display in zip(rows, rendered):
-                key.configure(text=display, wraplength=limit)
+                key.configure(text=display, wraplength=0 if full else limit)
                 room = max(30, available - keys)
-                action.configure(wraplength=0 if self.text_font.measure(action.cget('text')) <= room else room)
-        self.canvas.itemconfigure(self.window_item, width=canvas_width)
+                action.configure(wraplength=0 if full or self.text_font.measure(action.cget('text')) <= room else room)
+        self.layout_width = canvas_width
+        if self.window_item is not None:
+            self.canvas.itemconfigure(self.window_item, width=canvas_width)
         self.schedule_scroll()
 
     def shortcut_lines(self, text, limit):
@@ -179,20 +187,29 @@ class GuidePanels(tk.Frame):
         self.pending_scroll = None
         # A withdrawn canvas initially measures 1x1. Showing the scrollbar
         # then can wrap a second line which keeps the scrollbar visible.
-        if self.opening or self.winfo_height() <= 1:
+        if self.opening or min(self.winfo_width(), self.winfo_height()) <= 1:
             return
         needed = self.body.winfo_reqheight() > self.winfo_height()
         reserve = self.scrollbar.winfo_reqwidth() if needed else 0
-        if needed and not self.scrollbar.winfo_manager():
+        if needed and self.window_item is None:
+            self.body.pack_forget()
+            self.window_item = self.canvas.create_window(0, 0, anchor='nw', window=self.body,
+                                                         width=max(1, self.winfo_width() - reserve))
             self.scrollbar.place(relx=1, y=0, anchor='ne', relheight=1)
-        elif not needed and self.scrollbar.winfo_manager():
+            self.canvas.place_configure(width=-reserve)
+        elif not needed and self.window_item is not None:
+            self.canvas.delete(self.window_item)
+            self.window_item = None
             self.scrollbar.place_forget()
+            self.canvas.place_configure(width=0)
+            self.canvas.configure(scrollregion='')
             self.canvas.yview_moveto(0)
-        self.canvas.place_configure(width=-reserve)
+            self.body.pack(fill='x')
         width = max(1, self.winfo_width() - reserve)
-        if int(float(self.canvas.itemcget(self.window_item, 'width'))) != width:
+        if self.layout_width != width:
             self.arrange(width, self.winfo_width())
-        self.canvas.configure(scrollregion=self.canvas.bbox(self.window_item))
+        if self.window_item is not None:
+            self.canvas.configure(scrollregion=self.canvas.bbox(self.window_item))
 
     def destroy(self):
         if self.pending_scroll is not None:
@@ -235,7 +252,8 @@ def show_guide(parent, title, groups):
     dialog.panels = panels
     max_width = max(200, dialog.winfo_screenwidth() - px(48))
     max_height = max(150, dialog.winfo_screenheight() - px(88))
-    width = min(max_width, max(px(400), panels.preferred_width()))
+    panels.natural_width = panels.preferred_width() - 2 * inset
+    width = min(max_width, max(px(400), panels.natural_width + 2 * inset))
     view = width - 2 * inset
     panels.arrange(view, view)
     dialog.update_idletasks()
@@ -253,8 +271,6 @@ def show_guide(parent, title, groups):
     # Geometry and scrollbar decisions need the mapped canvas dimensions.
     # Keep the native window transparent until both are settled.
     dialog.deiconify()
-    dialog.update_idletasks()
-    panels.arrange(panels.winfo_width(), panels.winfo_width())
     dialog.update_idletasks()
     panels.opening = False
     panels.update_scroll()
