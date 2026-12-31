@@ -9,6 +9,8 @@ from PIL import Image, ImageCms, ImageOps
 
 def read_rgb(path: Path):
     with Image.open(path) as src:
+        if src.format in ('AVIF', 'WEBP', 'GIF', 'PNG') and getattr(src, 'n_frames', 1) != 1:
+            raise ValueError('Ein Einzelbild wählen. / Select a still image.')
         orientation = src.getexif().get(274, 1)
         profile = src.info.get('icc_profile')
         gamma = src.info.get('gamma') if 'srgb' not in src.info and not profile else None
@@ -33,13 +35,18 @@ def read_rgb(path: Path):
                 page = tif.pages[0]
                 if page.photometric not in (1, 2) or page.dtype not in (np.uint8, np.uint16):
                     raise ValueError('16 Bit benötigt ein RGB- oder Graustufen-TIFF.')
-                data = page.asarray()
-                if page.planarconfig == 2:
-                    data = np.moveaxis(data, 0, -1)
-                if data.ndim == 2:
-                    data = data[..., None]
-                if data.dtype == np.uint8:
-                    data = data.astype(np.uint16) * 257
+                if page.dtype == np.uint8 and page.compression == 5:
+                    # Pillow applies TIFF orientation on decoding. Do not orient twice.
+                    data = np.asarray(ImageOps.exif_transpose(src).convert('RGB'), dtype=np.uint16) * 257
+                    orientation = 1
+                else:
+                    data = page.asarray()
+                    if page.planarconfig == 2:
+                        data = np.moveaxis(data, 0, -1)
+                    if data.ndim == 2:
+                        data = data[..., None]
+                    if data.dtype == np.uint8:
+                        data = data.astype(np.uint16) * 257
         else:
             data = np.asarray(ImageOps.exif_transpose(src).convert('RGB'), dtype=np.uint16) * 257
             orientation = 1

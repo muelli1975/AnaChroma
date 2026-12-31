@@ -223,10 +223,13 @@ with tempfile.TemporaryDirectory() as directory:
                         assert guide.panels.body.winfo_width() == guide.panels.canvas.winfo_width()
                         for key, action in guide.panels.rows:
                             assert key.winfo_ismapped() and action.winfo_ismapped()
-                            assert key.winfo_rooty() == action.winfo_rooty()
+                            normal = guide.panels.text_font
+                            assert key.winfo_rooty() + guide.panels.bold.metrics('ascent') == (
+                                action.winfo_rooty() + normal.metrics('ascent'))
                             assert key.winfo_rootx() + key.winfo_width() <= action.winfo_rootx()
                             for label in (key, action):
-                                assert int(label.grid_info()["pady"]) == padding
+                                margins = label.tk.splitlist(label.grid_info()["pady"])
+                                assert min(map(int, margins)) >= guide.panels.px(4)
                                 assert label.winfo_height() <= linespace + 1, (label.cget("text"), label.winfo_height())
                                 assert label.winfo_width() >= label.winfo_reqwidth()
                             assert action.winfo_rootx() - key.winfo_rootx() - key.winfo_width() >= guide.panels.px(16) - 1
@@ -252,6 +255,16 @@ with tempfile.TemporaryDirectory() as directory:
                             assert ("Strg" if language == "Deutsch" else "Ctrl") in keys[1]
                         else:
                             assert keys[1:] == ["P", "X", "A"]
+                        initial = guide.geometry()
+                        guide.geometry("340x170")
+                        app.update()
+                        guide.panels.canvas.yview_moveto(1)
+                        app.update()
+                        assert guide.panels.canvas.yview()[1] >= 0.99
+                        guide.geometry(initial)
+                        app.update()
+                        assert not guide.panels.scrollbar.winfo_ismapped()
+                        assert guide.panels.canvas.winfo_width() == guide.panels.winfo_width()
                         guide.destroy()
                         assert secondary.cget("state") == "disabled"
                         colors(secondary, "disabled")

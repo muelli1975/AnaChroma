@@ -3,30 +3,34 @@ from . import ui_standard as ui
 from .resources import resource_dir
 import tkinter as tk
 from tkinter import font, ttk
-from .theme import PANEL_BG, SECONDARY_BG, TEXT, GOLD_HOVER as GOLD_LIGHT, BORDER
+from .theme import PANEL_BG, SECONDARY_BG, TEXT, GOLD_HOVER as GOLD_LIGHT
 
 
 def _guide_scrollbar(parent, command):
+    """Use a local layout. Native Windows tracks ignore the ttk palette."""
     bar = ttk.Scrollbar(parent, orient='vertical', command=command)
     style = ttk.Style(parent)
-    # Windows visual styles paint their own arrows and ignore arrowcolor.
-    # Substitute only those two elements, keeping the native trough and thumb.
     if style.theme_use() in ('vista', 'xpnative', 'winnative'):
         width = bar.winfo_reqwidth()
-        # Tk rounds clam arrow boxes to odd pixels and alt boxes to even
-        # pixels. Match Windows exactly, including 26 px at 150% scaling.
-        source = 'clam' if width % 2 else 'alt'
-        name = 'Guide' + source + '.Vertical.TScrollbar'
-        layout = style.layout('Vertical.TScrollbar')
-        for children in (options.get('children', []) for _, options in layout):
-            for i, (element, options) in enumerate(children):
-                if element.endswith(('.uparrow', '.downarrow')):
-                    key = 'Guide' + source + '.' + element
-                    if key not in style.element_names():
-                        style.element_create(key, 'from', source, element)
-                    children[i] = (key, options)
-        style.layout(name, layout)
-        style.configure(name, arrowsize=width)
+        arrows = 'clam' if width % 2 else 'alt'
+        name = 'Guide' + arrows + '.Vertical.TScrollbar'
+
+        def element(part):
+            base = 'Vertical.Scrollbar.' + part
+            key = 'Guide' + arrows + '.' + base
+            if key not in style.element_names():
+                source = arrows if part.endswith('arrow') else 'clam'
+                style.element_create(key, 'from', source, base)
+            return key
+
+        # Preserve the element suffixes used by Tk's page, drag and arrow bindings.
+        style.layout(name, [(element('trough'), {'sticky': 'nswe', 'children': [
+            (element('uparrow'), {'side': 'top', 'sticky': 'we'}),
+            (element('downarrow'), {'side': 'bottom', 'sticky': 'we'}),
+            (element('thumb'), {'expand': True, 'sticky': 'nswe'})]})])
+        style.configure(name, arrowsize=width, width=width, gripcount=0,
+                        borderwidth=0, bordercolor=ui.BASE, troughcolor=ui.BASE,
+                        relief='flat')
         bar.configure(style=name)
     return bar
 
@@ -65,7 +69,12 @@ class GuidePanels(tk.Frame):
         self.bold.configure(weight='bold')
         self.unit = self.bold.measure('0')
         self.row_height = self.px(30)
-        row_padding = max(self.px(ui.GAP_LABEL), (self.row_height - self.bold.metrics('linespace')) // 2)
+        # Align the first baseline even when regular and bold have different ascents.
+        ascent = max(f.metrics('ascent') for f in (self.bold, self.text_font))
+        descent = max(f.metrics('descent') for f in (self.bold, self.text_font))
+        base = max(self.px(ui.GAP_LABEL), (self.row_height - ascent - descent) // 2)
+        def padding(face):
+            return (base + ascent - face.metrics('ascent'), base + descent - face.metrics('descent'))
         # AnaChroma has one short navigation section. Let Tk size its labels
         # before choosing the window geometry. Only constrain text on shrink.
         self.rows = []
@@ -85,10 +94,10 @@ class GuidePanels(tk.Frame):
                     self.body.rowconfigure(row, minsize=self.row_height)
                     key = tk.Label(self.body, text=text, bg=SECONDARY_BG, fg=GOLD_LIGHT, font=self.bold,
                                    justify='right', padx=0, pady=0, borderwidth=0, highlightthickness=0)
-                    key.grid(row=row, column=0, sticky='ne', padx=(0, self.px(ui.GAP_CONTROL)), pady=row_padding)
+                    key.grid(row=row, column=0, sticky='ne', padx=(0, self.px(ui.GAP_CONTROL)), pady=padding(self.bold))
                     label = tk.Label(self.body, text=action, bg=SECONDARY_BG, fg=TEXT, font=self.text_font,
                                      justify='left', padx=0, pady=0, borderwidth=0, highlightthickness=0)
-                    label.grid(row=row, column=1, sticky='nw', padx=(self.px(ui.GAP_CONTROL), 0), pady=row_padding)
+                    label.grid(row=row, column=1, sticky='nw', padx=(self.px(ui.GAP_CONTROL), 0), pady=padding(self.text_font))
                     self.rows.append((key, label))
                     self.key_texts.append(text)
                     row += 1

@@ -451,7 +451,7 @@ class AnaChromaApp(ctk.CTk):
 
     def open_file(self):
         selected = filedialog.askopenfilename(parent=self, title=self.t("SBS-Bild wählen"), initialdir=self.settings.last_input or None,
-            filetypes=[(self.t("SBS-Bilder"), "*.jpg *.jpeg *.png *.tif *.tiff *.bmp *.webp"), (self.t("Alle Dateien"), "*")])
+            filetypes=[(self.t("SBS-Bilder"), "*.jpg *.jpeg *.png *.tif *.tiff *.bmp *.webp *.avif"), (self.t("Alle Dateien"), "*")])
         if selected:
             self.load_input(Path(selected))
 

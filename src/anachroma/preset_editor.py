@@ -13,7 +13,7 @@ from .app_window import AppWindow, keyboard_button
 
 from .matrices import BUILTINS, MAX_SAFE_VALUE, Method
 from .i18n import translate_widgets
-from .theme import BORDER, DANGER, DANGER_HOVER, GOLD, GOLD_HOVER, MUTED, PANEL_BG, TEXT, FONT_FAMILY, DISABLED
+from .theme import BORDER, DANGER, GOLD, GOLD_HOVER, MUTED, PANEL_BG, FONT_FAMILY, DISABLED
 
 
 class NumberControl(ctk.CTkFrame):
