@@ -90,6 +90,14 @@ def app(tmp_path, monkeypatch):
     assert not callback_errors, callback_errors
 
 
+def test_close_with_pending_menu_hint(app):
+    # The fixture closes the application and checks for Tk callback errors.
+    hint = app.language_menu._full_choice
+    hint.hide()
+    hint.schedule()
+    assert hint.timer is not None
+
+
 def wait_for(app, condition, timeout=20):
     end=time.monotonic()+timeout
     while time.monotonic()<end:

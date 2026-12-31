@@ -831,8 +831,11 @@ class AnaChromaApp(ctk.CTk):
         if self.preview_worker.thread.is_alive() or (self.batch_thread and self.batch_thread.is_alive()):
             self.after(50, self._finish_close)
         else:
+            # Cancel pending events, but leave each registered Tcl command
+            # to its owning widget. Calling root.after_cancel() on a child
+            # timer would delete the command twice during destroy().
             for identifier in self.tk.call("after", "info"):
-                self.after_cancel(identifier)
+                self.tk.call("after", "cancel", identifier)
             self.destroy()
 
 
