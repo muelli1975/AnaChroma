@@ -23,6 +23,8 @@ class ExportSelection(AppWindow):
         ui_widgets.CTkCheckBox(self, text=app.t("Aktuelles Verfahren verwenden"), variable=self.current,
                        command=self._state).grid(row=0, column=0, sticky="w", padx=ui.INSET, pady=ui.INSET)
         listing = ctk.CTkScrollableFrame(self, fg_color=SECONDARY_BG)
+        # Keep CTk’s original scroll canvas padding when squaring the frame.
+        listing._parent_frame.configure(corner_radius=0)
         listing.grid(row=1, column=0, sticky="nsew", padx=ui.INSET)
         listing.grid_columnconfigure(0, weight=1)
         selected = app.export_ids or (app.selected_method().id,)

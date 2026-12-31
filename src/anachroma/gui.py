@@ -2,6 +2,7 @@ from __future__ import annotations
 from . import ui_standard as ui
 from . import ui_sidebar
 from . import ui_ctk as ui_widgets
+from .radio_navigation import bind_radio_group
 import sys
 from pathlib import Path
 from queue import Empty, Queue
@@ -294,6 +295,7 @@ class AnaChromaApp(ctk.CTk):
         self.long_radio.pack(anchor="w", pady=ui.HALF_CONTROL)
         self.short_radio = ctk.CTkRadioButton(self.custom_size, text="kurze Seite", variable=self.edge_var, value="short", fg_color=GOLD)
         self.short_radio.pack(anchor="w", pady=ui.HALF_CONTROL)
+        bind_radio_group((self.long_radio, self.short_radio), self.edge_var)
         size_row = ctk.CTkFrame(self.custom_size, fg_color="transparent")
         size_row.pack(fill="x", pady=ui.HALF_CONTROL)
         self.pixel_entry = ctk.CTkEntry(size_row, textvariable=self.pixel_var, width=125)
