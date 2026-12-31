@@ -132,6 +132,20 @@ with tempfile.TemporaryDirectory() as directory:
                     for language in ("Deutsch","English"):
                         app._language_changed(language)
                         app.update()
+                        if app_name == "AnaChroma":
+                            import tkinter as tk
+                            face=app.method_menu._text_label
+                            wrap=face.winfo_pixels(face.cget("wraplength"))
+                            assert wrap==face.winfo_width()-6 and wrap>0
+                            sample=tk.Label(app,font=face.cget("font"),wraplength=wrap,
+                                            borderwidth=0,padx=0,pady=0,highlightthickness=0)
+                            try:
+                                for option in app.method_menu.cget("values"):
+                                    sample.configure(text=option)
+                                    assert sample.winfo_reqwidth()<=wrap,option
+                                    assert sample.winfo_reqheight()<=face.winfo_height()-2,option
+                            finally:
+                                sample.destroy()
                         canvas = app.sidebar._parent_canvas
                         separators = (app.header_separator, app.status_separator)
                         capture = ImageGrab.grab()
