@@ -269,7 +269,7 @@ class AnaChromaApp(ctk.CTk):
         self.output_checkbox.pack(anchor="w", padx=ui.INSET, pady=(0, ui.GAP_CONTROL))
         self.custom_output_label = ctk.CTkLabel(output, text="Eigener Ausgabeordner", text_color=MUTED, anchor="w")
         self.custom_output_label.pack(fill="x", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
-        self.output_button = self._button(output, "Auswählen", self.choose_output)
+        self.output_button = self._button(output, "Auswählen …", self.choose_output)
         self.output_button.pack(fill="x", padx=ui.INSET, pady=ui.HALF_CONTROL)
         self.output_label = ctk.CTkLabel(output, text="–", text_color=DISABLED,
                                        wraplength=270, justify="left", anchor="w")
@@ -454,14 +454,14 @@ class AnaChromaApp(ctk.CTk):
             self.load_input(Path(selected))
 
     def open_folder(self):
-        selected = filedialog.askdirectory(parent=self, title=self.t("SBS-Bildordner wählen"), initialdir=self.settings.last_input or None)
+        selected = filedialog.askdirectory(parent=self, title=self.t("SBS-Bildordner auswählen"), initialdir=self.settings.last_input or None)
         if selected:
             self.load_input(Path(selected))
 
     def choose_output(self):
         if self.batch_running or self.scanning:
             return
-        selected = filedialog.askdirectory(parent=self, title=self.t("Ausgabeordner wählen"),
+        selected = filedialog.askdirectory(parent=self, title=self.t("Ausgabeordner auswählen"),
             initialdir=self.output_var.get() or str(self.default_output))
         if selected:
             self.output_var.set(selected)

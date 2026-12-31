@@ -232,7 +232,7 @@ def test_stereofine_output_selection_and_persistence(app, tmp_path, monkeypatch)
     assert app.output_status.cget("text") == str((tmp_path / "output").resolve())
     assert app.output_checkbox.cget("text") == "Unterordner im Programmordner\nverwenden"
     assert app.custom_output_label.cget("text") == "Eigener Ausgabeordner"
-    assert app.output_button.cget("text") == "Auswählen"
+    assert app.output_button.cget("text") == "Auswählen …"
     assert app.output_button.cget("state") == "normal"
     assert app.custom_output_label.cget("text_color") == DISABLED
     chosen = []
