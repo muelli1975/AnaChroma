@@ -548,7 +548,7 @@ class AnaChromaApp(ctk.CTk):
                 (self.t('Strg + ← / →'), self.t('Vorheriges / nächstes Vorschauverfahren')),
             )),
         )
-        return show_guide(self, self.t("Tastenkürzel"), (sections,))
+        return show_guide(self, self.t("Tastenkürzel"), sections)
 
     def _key(self, event):
         if event.widget.winfo_toplevel() != self or self.batch_running or self.scanning:

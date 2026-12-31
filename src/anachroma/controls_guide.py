@@ -3,7 +3,7 @@ from . import ui_standard as ui
 from .resources import resource_dir
 import tkinter as tk
 from tkinter import font, ttk
-from .theme import PANEL_BG, SECONDARY_BG, TEXT, GOLD_HOVER as GOLD_LIGHT
+from .theme import PANEL_BG, SECONDARY_BG, TEXT, GOLD_HOVER as GOLD_LIGHT, BORDER
 
 
 def _guide_scrollbar(parent, command):
@@ -38,18 +38,12 @@ def _guide_scrollbar(parent, command):
 class GuidePanels(tk.Frame):
     def __init__(self, parent, groups):
         super().__init__(parent, bg=PANEL_BG)
-        self.rowconfigure(0, weight=1)
-        self.columnconfigure(0, weight=1)
         self.canvas = tk.Canvas(self, bg=PANEL_BG, highlightthickness=0, width=1, height=1)
-        self.canvas.grid(row=0, column=0, sticky='nsew')
+        self.canvas.place(x=0, y=0, relwidth=1, relheight=1)
         self.scrollbar = _guide_scrollbar(self, self.canvas.yview)
         self.canvas.configure(yscrollcommand=self.scrollbar.set)
-        # At ordinary sizes place the section directly in the grid, with
-        # the canvas underneath. Only scroll overflowing content.
-        self.body = tk.Frame(self, bg=SECONDARY_BG)
-        self.body.grid(row=0, column=0, sticky='new')
-        self.window_item = None
-        self.grid_propagate(False)
+        self.body = tk.Frame(self.canvas, bg=PANEL_BG)
+        self.window_item = self.canvas.create_window(0, 0, anchor='nw', window=self.body)
         tk_scale = self.winfo_fpixels('1i') / 96
         self.scale = tk_scale
         self.text_font = font.nametofont('TkDefaultFont')
@@ -75,68 +69,66 @@ class GuidePanels(tk.Frame):
         base = max(self.px(ui.GAP_LABEL), (self.row_height - ascent - descent) // 2)
         def padding(face):
             return (base + ascent - face.metrics('ascent'), base + descent - face.metrics('descent'))
-        # AnaChroma has one short navigation section. Let Tk size its labels
-        # before choosing the window geometry. Only constrain text on shrink.
+        self.sections = []
         self.rows = []
-        self.key_texts = []
         self.pending_scroll = None
+        self.body.columnconfigure(0, weight=1)
         self.body.configure(bg=SECONDARY_BG, padx=self.px(ui.INSET), pady=self.px(ui.HALF_CONTROL))
-        self.body.columnconfigure(1, weight=1)
-        row = 0
-        for sections in groups:
-            for heading, entries in sections:
-                title = tk.Label(self.body, text=heading, bg=SECONDARY_BG, fg=TEXT, font=self.bold,
-                                 padx=0, pady=0, borderwidth=0, highlightthickness=0)
-                self.body.rowconfigure(row, minsize=self.px(28) + self.px(ui.GAP_LABEL))
-                title.grid(row=row, column=0, columnspan=2, sticky='w', pady=(0, self.px(ui.GAP_LABEL)))
-                row += 1
-                for text, action in entries:
-                    self.body.rowconfigure(row, minsize=self.row_height)
-                    key = tk.Label(self.body, text=text, bg=SECONDARY_BG, fg=GOLD_LIGHT, font=self.bold,
-                                   justify='right', padx=0, pady=0, borderwidth=0, highlightthickness=0)
-                    key.grid(row=row, column=0, sticky='ne', padx=(0, self.px(ui.GAP_CONTROL)), pady=padding(self.bold))
-                    label = tk.Label(self.body, text=action, bg=SECONDARY_BG, fg=TEXT, font=self.text_font,
-                                     justify='left', padx=0, pady=0, borderwidth=0, highlightthickness=0)
-                    label.grid(row=row, column=1, sticky='nw', padx=(self.px(ui.GAP_CONTROL), 0), pady=padding(self.text_font))
-                    self.rows.append((key, label))
-                    self.key_texts.append(text)
-                    row += 1
-        self.keys = max(max(key.winfo_reqwidth(), self.bold.measure(key.cget('text'))) for key, _ in self.rows)
-        self.actions = max(max(label.winfo_reqwidth(), self.text_font.measure(label.cget('text'))) for _, label in self.rows)
-        self.gutter = 2 * (self.px(ui.INSET) + self.px(ui.GAP_CONTROL))
-        self.content_width = self.keys + self.actions + self.gutter + self.px(ui.GAP_CONTROL)
-        self.layout_width = None
+        for heading, entries in groups:
+            if self.sections:
+                tk.Frame(self.body, bg=BORDER, height=1).grid(
+                    sticky='ew', pady=(self.px(ui.GAP_CONTROL), self.px(ui.GAP_CONTROL) - 1))
+            panel = tk.Frame(self.body, bg=SECONDARY_BG)
+            panel.grid(sticky='ew')
+            panel.columnconfigure(1, weight=1)
+            panel.rowconfigure(0, minsize=self.px(28) + self.px(ui.GAP_LABEL))
+            title = tk.Label(panel, text=heading, bg=SECONDARY_BG, fg=TEXT, font=self.bold,
+                             padx=0, pady=0, borderwidth=0, anchor='w', justify='left')
+            title.grid(row=0, column=0, columnspan=2, sticky='w', pady=(0, self.px(ui.GAP_LABEL)))
+            rows = []
+            for row, (text, action) in enumerate(entries, 1):
+                panel.rowconfigure(row, minsize=self.row_height)
+                key = tk.Label(panel, text=text, bg=SECONDARY_BG, fg=GOLD_LIGHT, font=self.bold,
+                               justify='right', padx=0, pady=0, borderwidth=0, highlightthickness=0)
+                key.grid(row=row, column=0, sticky='ne', padx=(0, self.px(ui.GAP_CONTROL)), pady=padding(self.bold))
+                label = tk.Label(panel, text=action, bg=SECONDARY_BG, fg=TEXT, font=self.text_font,
+                                 justify='left', padx=0, pady=0, borderwidth=0, highlightthickness=0)
+                label.grid(row=row, column=1, sticky='nw', padx=(self.px(ui.GAP_CONTROL), 0), pady=padding(self.text_font))
+                self.rows.append((key, label))
+                rows.append((key, label, text))
+            self.sections.append((title, rows))
+        # A withdrawn Windows toplevel can send its provisional width before
+        # the requested geometry. Do not measure wrapped rows at that width.
+        self.opening = True
+        self.bind('<Configure>', self._resize)
+        self.body.bind('<Configure>', self.schedule_scroll)
         parent.bind('<MouseWheel>', self.scroll)
         parent.bind('<Button-4>', lambda event: self.scroll(event, -1))
         parent.bind('<Button-5>', lambda event: self.scroll(event, 1))
 
+    def _resize(self, event):
+        if not self.opening:
+            # Measure at the full viewport first, including after widening a
+            # previously scrollable guide. The bar must not cause its own overflow.
+            self.arrange(event.width)
+
     def px(self, logical):
         return round(logical * self.scale)
 
-    def preferred_width(self):
-        return self.content_width + 2 * self.px(ui.INSET)
-
-    def arrange(self, width):
-        if width <= 1 or self.layout_width == width:
-            return
-        self.layout_width = width
-        if self.window_item is not None:
-            self.canvas.itemconfigure(self.window_item, width=width)
-        available = width - self.gutter
-        if available >= self.keys + self.actions:
-            for (key, label), text in zip(self.rows, self.key_texts):
-                key.configure(text=text, wraplength=0)
-                label.configure(wraplength=0)
-        else:
+    def arrange(self, canvas_width):
+        width = max(60, canvas_width - 2 * self.px(ui.INSET))
+        available = width - 2 * self.px(ui.GAP_CONTROL) - 2
+        for heading, rows in self.sections:
+            heading.configure(wraplength=width)
             limit = max(self.unit * 6, available - self.unit * 12)
-            keys = [self.shortcut_lines(text, limit) for text in self.key_texts]
-            key_width = max(self.bold.measure(line) for text in keys for line in text.splitlines())
-            for (key, label), text in zip(self.rows, keys):
-                key.configure(text=text, wraplength=limit)
-                label.configure(wraplength=max(30, available - min(key_width, limit) - 2))
-
-    def _resize(self, event):
-        self.arrange(event.width)
+            rendered = [self.shortcut_lines(text, limit) for _, _, text in rows]
+            keys = max((self.bold.measure(line) for text in rendered for line in text.splitlines()), default=0)
+            keys = min(keys, limit)
+            for (key, action, _), display in zip(rows, rendered):
+                key.configure(text=display, wraplength=limit)
+                room = max(30, available - keys)
+                action.configure(wraplength=0 if self.text_font.measure(action.cget('text')) <= room else room)
+        self.canvas.itemconfigure(self.window_item, width=canvas_width)
         self.schedule_scroll()
 
     def shortcut_lines(self, text, limit):
@@ -153,6 +145,15 @@ class GuidePanels(tk.Frame):
                 lines.append(' /\n'.join(group.split(' / ')) + suffix)
         return '\n'.join(lines)
 
+    def preferred_width(self):
+        longest = 0
+        for heading, rows in self.sections:
+            keys = max((self.bold.measure(text) for _, _, text in rows), default=0)
+            actions = max((self.text_font.measure(label.cget('text')) for _, label, _ in rows), default=0)
+            longest = max(longest, keys + 2 * self.px(ui.GAP_CONTROL) + actions,
+                          self.bold.measure(heading.cget('text')))
+        return longest + 4 * self.px(ui.INSET) + self.px(ui.GAP_CONTROL)
+
     def schedule_scroll(self, _event=None):
         if self.pending_scroll is None:
             self.pending_scroll = self.after_idle(self.update_scroll)
@@ -161,23 +162,20 @@ class GuidePanels(tk.Frame):
         self.pending_scroll = None
         # A withdrawn canvas initially measures 1x1. Showing the scrollbar
         # then can wrap a second line which keeps the scrollbar visible.
-        if self.canvas.winfo_height() <= 1:
+        if self.opening or self.winfo_height() <= 1:
             return
         needed = self.body.winfo_reqheight() > self.winfo_height()
-        if needed and self.window_item is None:
-            self.body.grid_remove()
-            self.window_item = self.canvas.create_window(0, 0, anchor='nw', window=self.body,
-                                                         width=self.canvas.winfo_width())
-            self.scrollbar.grid(row=0, column=1, sticky='ns')
-        elif not needed and self.window_item is not None:
-            self.canvas.delete(self.window_item)
-            self.window_item = None
-            self.scrollbar.grid_remove()
-            self.canvas.configure(scrollregion='')
+        reserve = self.scrollbar.winfo_reqwidth() if needed else 0
+        if needed and not self.scrollbar.winfo_manager():
+            self.scrollbar.place(relx=1, y=0, anchor='ne', relheight=1)
+        elif not needed and self.scrollbar.winfo_manager():
+            self.scrollbar.place_forget()
             self.canvas.yview_moveto(0)
-            self.body.grid()
-        if self.window_item is not None:
-            self.canvas.configure(scrollregion=self.canvas.bbox(self.window_item))
+        self.canvas.place_configure(width=-reserve)
+        width = max(1, self.winfo_width() - reserve)
+        if int(float(self.canvas.itemcget(self.window_item, 'width'))) != width:
+            self.arrange(width)
+        self.canvas.configure(scrollregion=self.canvas.bbox(self.window_item))
 
     def destroy(self):
         if self.pending_scroll is not None:
@@ -224,7 +222,6 @@ def show_guide(parent, title, groups):
     view = width - 2 * inset
     panels.arrange(view)
     dialog.update_idletasks()
-    panels.configure(width=view, height=panels.body.winfo_reqheight())
     height = min(max_height, panels.body.winfo_reqheight() + heading.winfo_reqheight()
                  + 2 * inset + px(ui.GAP_CONTROL) + px(ui.GAP_LABEL))
     x = max(0, min(dialog.winfo_screenwidth() - width, parent.winfo_rootx() + (parent.winfo_width() - width) // 2))
@@ -240,10 +237,10 @@ def show_guide(parent, title, groups):
     # Keep the native window transparent until both are settled.
     dialog.deiconify()
     dialog.update_idletasks()
-    panels.canvas.bind('<Configure>', panels._resize)
-    panels.body.bind('<Configure>', panels.schedule_scroll)
+    panels.arrange(panels.winfo_width())
+    dialog.update_idletasks()
+    panels.opening = False
     panels.update_scroll()
-    panels.body.lift()
     dialog.update_idletasks()
     dialog.attributes('-alpha', 1)
     dialog.focus_set()
