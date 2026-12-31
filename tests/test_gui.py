@@ -570,3 +570,77 @@ def test_controls_guide_during_scan_and_batch(app):
         assert getattr(app, flag)
         setattr(app, flag, False)
         app._state()
+
+
+@pytest.mark.parametrize("language", ["Deutsch", "English"])
+def test_scrolled_editor_roundtrip(app, language):
+    import customtkinter as ctk
+    from anachroma.matrices import BUILTINS
+    from anachroma.presets import load_presets
+    ctk.set_widget_scaling(1.5)
+    ctk.set_window_scaling(1.5)
+    try:
+        app.geometry("940x680")
+        app._language_changed(language)
+        selected = next(k for k, v in app.methods.items() if v == BUILTINS[3])
+        app.method_menu.set(selected)
+        app._method_changed(selected)
+        app.update()
+        assert "Cosima AnaglyphType=3 (Gerhard P. Herbig)" in selected
+        assert app.method_menu._text_label.cget("text").replace("\n", " ").split() == selected.split()
+        app.create_custom()
+        app.update()
+        ed = app.editor
+        label = app.t(BUILTINS[3].name)
+        ed.template.set(label)
+        ed._template(label)
+        app.update()
+        assert ed.draft().left == BUILTINS[3].left and ed.draft().right == BUILTINS[3].right
+        ed.name.set("Cosima Herbig 3")
+        ed.suffix.set("herbig3")
+        ed.controls[0][0][0].var.set("0.410023")
+        app.update()
+        ed.save_button.invoke()
+        app.update()
+        assert app.editor is None and app.selected_method().left[0][0] == .410023
+        snapshot = app.presets_path.read_bytes()
+        canvas = app.sidebar._parent_canvas
+        for save in (False,True):
+            canvas.yview_moveto(0)
+            app.update()
+            button = app.edit_button
+            for turn in range(100):
+                x = button.winfo_rootx()-canvas.winfo_rootx()
+                y = button.winfo_rooty()-canvas.winfo_rooty()
+                if min(x,y)>=-1 and x+button.winfo_width()<=canvas.winfo_width()+1 and y+button.winfo_height()<=canvas.winfo_height()+1:
+                    break
+                if app.tk.call("tk","windowingsystem") == "x11":
+                    canvas.event_generate("<Button-5>")
+                else:
+                    canvas.event_generate("<MouseWheel>",delta=-120)
+                app.update()
+            else:
+                pytest.fail("Edit command could not be reached by scrolling")
+            assert turn > 0 and button.cget("state") == "normal"
+            assert button._text_label.winfo_reqwidth() <= button._text_label.winfo_width()
+            button.invoke()
+            app.update()
+            ed = app.editor
+            cell = ed.controls[0][0][0]
+            assert cell.get() == .410023
+            cell.var.set("0.327")
+            app.update()
+            if save:
+                ed.save_button.invoke()
+            else:
+                cell.entry._entry.focus_force()
+                app.update()
+                cell.entry._entry.event_generate("<Escape>")
+            app.update()
+            assert app.editor is None
+            if not save:
+                assert app.presets_path.read_bytes() == snapshot
+            assert load_presets(app.presets_path)[0].left[0][0] == (.327 if save else .410023)
+    finally:
+        ctk.set_widget_scaling(1)
+        ctk.set_window_scaling(1)

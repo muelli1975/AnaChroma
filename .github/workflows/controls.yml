@@ -24,6 +24,26 @@ jobs:
     - name: Install Linux reference and display tools
       if: runner.os == 'Linux'
       run: sudo apt-get update && sudo apt-get install -y ffmpeg xvfb libimage-exiftool-perl
+    - name: Check v1.1 archive before using its distribution snapshot
+      run: |
+        set -euo pipefail
+        ref="$RUNNER_TEMP/reference"
+        mkdir "$ref"
+        curl -fsSL --retry 3 'https://github.com/muelli1975/AnaChroma/releases/download/v1.1/AnaChroma_1.1_Linux_x64.tar.gz' -o "$ref/archive.tar.gz"
+        echo 'ebc49ef0a83dac82557d3c6b654d9f09a7e02cc5c684068a227a69580f71c94b  '"$ref/archive.tar.gz" | sha256sum --check
+        tar -xzf "$ref/archive.tar.gz" -C "$ref"
+        source_dir=$(find "$ref" -type d -name source -mindepth 1 -maxdepth 3)
+        test -d "$source_dir"
+        echo "REFERENCE_SOURCE=$source_dir" >> "$GITHUB_ENV"
+    - name: Build current CIELab for reproducible paired exports
+      run: python scripts/build_cielab.py
+    - name: Compare Cosima, CIELab, single and multi export and reversed SBS to 1.1
+      run: python -IB tests/compare_exports.py "$REFERENCE_SOURCE"
+    - name: Exercise long preset, wheel, Escape and persistence in both languages
+      if: always() && runner.os == 'Linux'
+      run: |
+        python -m pip install pytest
+        xvfb-run -a -s "-screen 0 2560x1920x24" python scripts/run_tests.py
     - name: Exercise actual labels, shortcut windows and F1 bounds at 100, 125 and 150 percent
       run: xvfb-run -a -s "-screen 0 2560x1920x24" python scripts/check_family_ui.py
     - name: Keep UI evidence
