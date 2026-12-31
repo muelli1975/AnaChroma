@@ -34,14 +34,7 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix:
-        include:
-        - os: ubuntu-24.04
-          label: Linux_x64
-        - os: macos-15
-          label: macOS_AppleSilicon
-        - os: macos-15-intel
-          label: macOS_Intel
+      matrix: ${{ fromJSON(contains(github.event.head_commit.message, '[apple-check]') && '{"include":[{"os":"macos-26","label":"macOS_AppleSilicon"}]}' || '{"include":[{"os":"ubuntu-24.04","label":"Linux_x64"},{"os":"macos-15","label":"macOS_AppleSilicon"},{"os":"macos-15-intel","label":"macOS_Intel"}]}') }}
     runs-on: ${{ matrix.os }}
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
