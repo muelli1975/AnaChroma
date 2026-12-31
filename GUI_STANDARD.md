@@ -14,6 +14,19 @@ Maßgeblich ist der [gemeinsame Gestaltungs- und Bedienstandard 0.9](docs/Gestal
 
 Das Verfahrensfeld reserviert zwei Zeilen. Der vollständige Cosima-Name muss auch nach dem Schließen des Menüs lesbar sein. Die Mehrfachauswahl für den Export bleibt unabhängig.
 
+## Zuständigkeiten bei der Bedienung
+
+Die Maße sind logische Pixel. `gui.py` steuert die Aktion und ihre Verfügbarkeit. `ui_ctk.py` zeichnet Fläche, Beschriftung und Rand aus der jeweiligen Rolle in `ui_standard.py`. Die Tastaturbindung `Standard04Keys` liegt vor der Tk-Klassenbindung. Eingabe, Eingabe am Nummernblock und Leertaste dürfen bei gedrückter Taste nur einmal auslösen.
+
+| Element | Aktion und Maße | Sperren und Ausnahmen |
+| --- | --- | --- |
+| Bild speichern oder alle verarbeiten | `primary_action`, Rolle Start, Höhe 38 | Einzelbild und Ordner teilen sich die Taste. Ohne Quelle, während des Auftrags oder bei offenem Editor gesperrt |
+| Abbrechen | `cancel_job`, Rolle Gefahr, Höhe 32 | Nur im Betrieb aktiv |
+| Vorheriges und nächstes Bild | Neutrale Tasten, Höhe 32 | Verfügbarkeit nach Bildindex und Auftragsstatus. Die Bedienung des Preseteditors bleibt lokal |
+| F1 und Bedienhilfe | Neutrale Taste, 112 × 28 | Beschriftung und Kante in beiden Sprachen bei allen drei Skalierungen prüfen. Escape schließt die Hilfe |
+
+`scripts/check_family_ui.py` prüft die gezeichneten Zustände im lokalen Programm. Beim Tabwechsel muss die Seitenleiste das Ziel in den sichtbaren Bereich holen. Tab und Umschalt+Tab überspringen verborgene und gesperrte Ziele.
+
 ## Wartung
 
 Die lokalen Module [ui_standard.py](src/anachroma/ui_standard.py), [ui_ctk.py](src/anachroma/ui_ctk.py), [ui_sidebar.py](src/anachroma/ui_sidebar.py) ermöglichen den Offline-Betrieb. [Die gemeinsamen Tests](tests/test_ui_standard.py) prüfen den festgelegten Quellstand und die Interaktion mit Tk. Für die grafischen Tests wird eine aktive Anzeige benötigt.

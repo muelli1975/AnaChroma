@@ -81,38 +81,10 @@ jobs:
           done
         fi
         python "$GITHUB_WORKSPACE/scripts/smoke_cielab.py" "$app/tools/cielab"
-    - name: Load the pinned read-only package checks
+    - name: Compare packaged files and verify the complete license tree
       if: contains(github.event.head_commit.message, '[contents-test]')
-      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      uses: muelli1975/StereoFine/.github/actions/package-inventory@904681470d8841a0b576007131139d88632d6fcf
       with:
-        repository: muelli1975/StereoFine
-        ref: 49ccfd09de15036af57c8e78d543613c8273fb6e
-        path: .inventory/checks
-        persist-credentials: false
-        sparse-checkout-cone-mode: false
-        sparse-checkout: |
-          /tests/package_manifest.py
-          /tests/package_build_inventory.py
-          /tests/package_references.json
-    - name: Locate consumers in the predecessor source tree
-      if: contains(github.event.head_commit.message, '[contents-test]')
-      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      with:
-        ref: eebab68d4d1fa9b2b4689912c208c797e4bd5417
-        path: .inventory/previous
-        persist-credentials: false
-        sparse-checkout-cone-mode: false
-        sparse-checkout: '**/*.py'
-    - name: Compare files, sizes and notices in the authenticated archives
-      if: contains(github.event.head_commit.message, '[contents-test]')
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: python .inventory/checks/tests/package_build_inventory.py "${{ matrix.label }}" "dist/AnaChroma_1.2_${{ matrix.label }}.tar.gz" --licenses
-    - uses: actions/upload-artifact@v4
-      if: contains(github.event.head_commit.message, '[contents-test]')
-      with:
-        name: ${{ github.event.repository.name }}-${{ matrix.label }}-contents
-        path: inventory.json.gz
-        retention-days: 7
-        if-no-files-found: error
-        compression-level: 0
+        platform: ${{ matrix.label }}
+        archive: 'dist/AnaChroma_1.2_${{ matrix.label }}.tar.gz'
+        check-licenses: 'true'
