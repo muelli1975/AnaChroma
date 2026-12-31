@@ -459,6 +459,17 @@ def test_navigation_focus_guard_and_multiple_exports(app, tmp_path, monkeypatch)
     app.load_input(tmp_path/"bild0.png")
     wait_for(app, lambda: not app.scanning and app.inputs is not None)
     app._size_selected("Benutzerdefiniert"); app.update()
+    import tkinter as tk
+    original = app.selected_method().id
+    app.edge_var.set("long")
+    tk.Misc.focus_force(app.long_radio)
+    app.update()
+    for symbol, modifier, expected in (("Right", 0, "short"), ("Left", 4, "short"), ("Up", 0, "long")):
+        for phase in ("Press", "Release"):
+            tk.Misc.event_generate(app.focus_get(), f"<Key{phase}-{symbol}>", state=modifier)
+            app.update()
+        assert app.edge_var.get() == expected
+        assert app.index == 0 and app.selected_method().id == original
     app.pixel_entry.focus_force(); app.update()
     app._key(SimpleNamespace(keysym="Next", state=0, widget=app.pixel_entry._entry))
     assert app.index == 0
