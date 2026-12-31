@@ -27,7 +27,7 @@ from .presets import load_presets, save_presets
 from .resources import app_dir, find_tool, resource_dir, user_dir
 from .settings import load_settings, save_settings
 from .theme import (APP_BG, BORDER, DISABLED, GOLD, GOLD_HOVER, MUTED, SECONDARY_BG,
-                    TEXT, HOVER_BG, FONT_FAMILY, PREVIEW_BG, configure_theme, preview_size, clear_preview)
+                    TEXT, FONT_FAMILY, PREVIEW_BG, configure_theme, preview_size, clear_preview)
 from .worker import PreviewWorker, run_jobs
 
 
@@ -184,26 +184,9 @@ class AnaChromaApp(ctk.CTk):
     def _button(self, parent, text, command, primary=False, **kwargs):
         options = dict(height=32)
         if primary:
-            options.update(role="start", border_color=GOLD, text_color=GOLD_HOVER,
-                           hover_color=GOLD_HOVER, font=(FONT_FAMILY, 14, "bold"))
+            options.update(role="start", font=(FONT_FAMILY, 14, "bold"))
         options.update(kwargs)
-        button = ui_widgets.CTkButton(parent, text=text, command=command, **options)
-        if primary:
-            button.bind("<Enter>", lambda _: self.after_idle(lambda: self._style_primary_button(button, hover=True)), add="+")
-            button.bind("<Leave>", lambda _: self.after_idle(lambda: self._style_primary_button(button)), add="+")
-        return button
-
-    def _style_primary_button(self, button, hover=False):
-        if not button.winfo_exists():
-            return
-        enabled = button.cget("state") == "normal"
-        hovered = enabled and hover
-        button.configure(
-            fg_color=GOLD_HOVER if hovered else SECONDARY_BG,
-            hover_color=GOLD_HOVER if enabled else SECONDARY_BG,
-            text_color=APP_BG if hovered else GOLD_HOVER if enabled else DISABLED,
-            border_color=GOLD_HOVER if hovered else GOLD if enabled else BORDER,
-        )
+        return ui_widgets.CTkButton(parent, text=text, command=command, **options)
 
     def _section(self, parent, text):
         frame = ctk.CTkFrame(parent, fg_color="transparent", corner_radius=0)
@@ -428,7 +411,6 @@ class AnaChromaApp(ctk.CTk):
         self.edit_button.configure(state="normal" if not busy and self.editor is None and not self.selected_method().builtin else "disabled")
         for widget in (self.save_button, self.action_button):
             widget.configure(state="normal" if self.inputs and not busy and self.editor is None else "disabled")
-        self._style_primary_button(self.action_button)
         folder_mode = self.inputs is not None and self.inputs.folder_input
         self.action_button.configure(text=self.t("Alle verarbeiten" if folder_mode else "Bild speichern"))
         if folder_mode:
