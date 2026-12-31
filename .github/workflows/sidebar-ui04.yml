@@ -1,4 +1,4 @@
-name: AnaChroma · Inspect sidebar on Windows
+name: Historical 52300740282 · AnaChroma · Inspect sidebar on Windows
 'on':
   push:
     branches:
@@ -8,12 +8,14 @@ permissions:
   actions: read
 jobs:
   windows-test:
-    if: contains(github.event.head_commit.message, '[ui04-sidebar]')
+    if: github.event.repository.private == false && contains(github.event.head_commit.message, '[ui04-sidebar]')
     runs-on: windows-2025
     timeout-minutes: 65
     env:
       OPENBLAS_NUM_THREADS: '1'
       PYTHONUTF8: '1'
+      REVIEW_ARCHIVE_SHA: 8131462732deace2defaf56ea8c442478ec9ee330dec04b31eb2f1de4463cfa6
+      REVIEW_SOURCE: f2462ab5505640a473d0e55c88337bad1311e40a
       REVIEW_SHA: 0965aea56d2bd4cb1e88914b77c041a825d96e3476f97962a57cbedf3e2f0b95
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -30,12 +32,20 @@ jobs:
         github-token: ${{ github.token }}
         run-id: 52300740282
         path: ui-package
+    - name: Verify the original archive before extraction
+      shell: pwsh
+      run: |
+        $zip = @(Get-ChildItem ui-package -File -Filter '*.zip')
+        if ($zip.Count -ne 1 -or $zip[0].Name -cne 'AnaChroma_1.2_Test_Windows_x64.zip') { throw 'Unexpected historical package' }
+        $sha = (Get-FileHash -LiteralPath $zip[0].FullName -Algorithm SHA256).Hash
+        if ($sha -ne $env:REVIEW_ARCHIVE_SHA) { throw 'Historical ZIP mismatch' }
+        "Historical replay only · run 52300740282 · source $env:REVIEW_SOURCE · ZIP $sha · expected EXE $env:REVIEW_SHA" >> $env:GITHUB_STEP_SUMMARY
     - run: python -m pip install Pillow
     - run: python tests/ui_sidebar.py AnaChroma 1.2
     - uses: actions/upload-artifact@v4
       if: always()
       with:
-        name: AnaChroma-1.2-Windows-Sidebar
+        name: Historical-52300740282-AnaChroma-1.2-Windows-Sidebar
         path: ui-results/
         retention-days: 14
         if-no-files-found: error
