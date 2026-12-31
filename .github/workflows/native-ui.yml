@@ -54,7 +54,7 @@ jobs:
       run: python -m pip install -r requirements-build.txt -e .
     - name: Install Linux reference and display tools
       if: runner.os == 'Linux'
-      run: sudo apt-get update && sudo apt-get install -y ffmpeg xvfb libimage-exiftool-perl
+      run: sudo apt-get update && sudo apt-get install -y ffmpeg xvfb xauth openbox libimage-exiftool-perl
     - name: Build native CIELab with matching source distribution
       run: python scripts/build_cielab.py
     - name: Prepare complete official ExifTool distribution
@@ -101,6 +101,70 @@ jobs:
           done
         fi
         python "$GITHUB_WORKSPACE/scripts/smoke_cielab.py" "$app/tools/cielab"
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        repository: muelli1975/StereoFine
+        ref: e79cd6b45595dde6308d143b09cc8049dac43736
+        path: qa-tools
+        sparse-checkout: .github/actions/release-desktop
+        persist-credentials: false
+    - name: Observe normal first launch and restart on an independent extraction
+      timeout-minutes: 8
+      shell: bash
+      env:
+        APP: AnaChroma
+        TARGET: ${{ matrix.label }}
+      run: |
+        set -euo pipefail
+        archive="dist/AnaChroma_1.2_$TARGET.tar.gz"
+        mkdir -p evidence
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        echo "$GITHUB_SHA $TARGET $(uname -m)" | tee evidence/source.txt
+        shasum -a 256 "$archive" | tee evidence/archive.sha256
+        python -m venv "$RUNNER_TEMP/desktop"
+        source "$RUNNER_TEMP/desktop/bin/activate"
+        driver="$PWD/qa-tools/.github/actions/release-desktop/unix.py"
+        entries=(AnaChroma)
+        if [[ $RUNNER_OS == Linux ]]; then
+          python -m pip install -q Pillow numpy psutil python-xlib
+          Xvfb :92 -screen 0 1920x1080x24 -nolisten tcp &
+          export DISPLAY=:92 CHECK_X11_ROOT=1
+          sleep 1
+          openbox > "$RUNNER_TEMP/wm.log" 2>&1 &
+          wm=$!
+          sleep 1
+          kill -0 "$wm"
+        else
+          python -m pip install -q Pillow numpy psutil pyobjc-framework-Quartz
+          entries+=(AnaChroma.app/Contents/MacOS/AnaChroma)
+        fi
+        failed=0
+        for entry in "${entries[@]}"; do
+          folder="$(mktemp -d "$RUNNER_TEMP/AnaChroma QA.XXXXXXXX")"
+          shasum -a 256 -c evidence/archive.sha256
+          tar -xzf "$archive" -C "$folder"
+          binary="$folder/AnaChroma/$entry"
+          test -x "$binary"
+          label=portable
+          if [[ "$entry" == *.app/* ]]; then label=bundle; fi
+          shasum -a 256 "$binary" | tee "evidence/$label.sha256"
+          for launch in first restart; do
+            proof="evidence/$label-$launch"
+            python "$driver" "$binary" "$proof" || failed=1
+            tail -n 25 "$proof/launch.log" || true
+            shasum -a 256 -c "evidence/$label.sha256"
+            sleep 1
+          done
+        done
+        shasum -a 256 -c evidence/archive.sha256
+        exit "$failed"
+    - uses: actions/upload-artifact@v4
+      if: always() && hashFiles('evidence/source.txt') != ''
+      with:
+        name: AnaChroma-${{ matrix.label }}-Desktop
+        path: evidence/
+        retention-days: 1
+        if-no-files-found: error
     - name: Compare packaged files and verify the complete license tree
       if: contains(github.event.head_commit.message, '[contents-test]')
       uses: muelli1975/StereoFine/.github/actions/package-inventory@904681470d8841a0b576007131139d88632d6fcf
