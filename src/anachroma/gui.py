@@ -57,6 +57,13 @@ def _bind_entry_focus(root):
 
 
 class AnaChromaApp(ctk.CTk):
+    def _set_scaling(self, new_widget_scaling, new_window_scaling):
+        previous = self._get_window_scaling()
+        super()._set_scaling(new_widget_scaling, new_window_scaling)
+        if sys.platform == 'win32' and previous != new_window_scaling:
+            from .window_fit import fit_after_scale
+            self.after_idle(fit_after_scale, self, new_window_scaling, (940, 680))
+
     def __init__(self):
         configure_theme()
         super().__init__()
