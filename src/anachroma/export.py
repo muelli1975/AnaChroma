@@ -14,6 +14,9 @@ from .inputs import InputList, load_pair
 from .matrices import Method
 from .metadata import copy_metadata
 
+FORMATS = {"JPEG 90 · 4:4:4": (".jpg", 90), "JPEG 95 · 4:4:4": (".jpg", 95),
+           "PNG · 16 Bit": (".png", 90), "TIFF · 16 Bit": (".tif", 90)}
+
 SIZE_LABELS = ("Original", "1080p", "2160p", "2048 lange Seite", "Benutzerdefiniert")
 
 
@@ -48,7 +51,10 @@ def resize(image: Image.Image, spec: SizeSpec) -> Image.Image:
     return image if size == image.size else image.resize(size, Image.Resampling.LANCZOS)
 
 
-def target_paths(inputs: InputList, files: tuple[Path, ...], output: Path, method: Method) -> tuple[Path, ...]:
+def target_paths(inputs: InputList, files: tuple[Path, ...], output: Path, method: Method,
+                 extension: str = ".jpg") -> tuple[Path, ...]:
+    if extension not in {".jpg", ".png", ".tif"}:
+        raise ValueError("Unbekanntes Ausgabeformat.")
     method.validate()
     targets = []
     seen = set()
@@ -56,7 +62,7 @@ def target_paths(inputs: InputList, files: tuple[Path, ...], output: Path, metho
     for source in files:
         relative = source.relative_to(inputs.root)
         folder = relative.parent
-        target = output / folder / f"{source.stem}_{method.suffix}.jpg"
+        target = output / folder / f"{source.stem}_{method.suffix}{extension}"
         key = str(target.resolve()).casefold()
         if key in seen:
             raise ValueError(f"Mehrere Eingaben würden dieselbe Ausgabedatei erzeugen: {target.name}")
@@ -75,11 +81,13 @@ class ExportJob:
 
 
 def export_jobs(inputs: InputList, files: tuple[Path, ...], output: Path,
-                methods: tuple[Method, ...]) -> tuple[ExportJob, ...]:
+                methods: tuple[Method, ...], extension: str = ".jpg") -> tuple[ExportJob, ...]:
     """Freeze the complete job and detect collisions before any files are written."""
     if not methods:
         raise ValueError("Bitte mindestens ein Ausgabeverfahren auswählen.")
-    by_method = [target_paths(inputs, files, output, method) for method in methods]
+    if extension != ".jpg" and any(method.mode == "cielab" for method in methods):
+        raise ValueError("Das externe CIELab-Verfahren unterstützt nur 8 Bit. JPEG wählen oder CIELab abwählen.")
+    by_method = [target_paths(inputs, files, output, method, extension) for method in methods]
     jobs = tuple(ExportJob(source, targets[i], method)
                  for i, source in enumerate(files) for method, targets in zip(methods, by_method))
     destinations = [str(job.target.resolve()).casefold() for job in jobs]
@@ -100,6 +108,37 @@ def export_image(source: Path, target: Path, method: Method, size: SizeSpec,
         raise ValueError("JPEG-Qualität muss 90 oder 95 sein.")
     check_cancel(cancel)
     status("Lade SBS...")
+    if target.suffix.lower() in (".png", ".tif", ".tiff"):
+        from .high_precision import read_rgb, resize_rgb, write_rgb16
+        if method.mode == "cielab":
+            raise ValueError("Das externe CIELab-Verfahren unterstützt nur 8 Bit. JPEG wählen oder CIELab abwählen.")
+        rgb, profile, gamma = read_rgb(source)
+        if gamma and abs(gamma - 0.45455) < 0.00001:
+            gamma = None
+        if gamma and method.mode == "linear":
+            raise ValueError("Für dieses lineare Verfahren wird sRGB benötigt.")
+        if rgb.shape[1] % 2:
+            raise ValueError("Bildbreite ist nicht gerade – SBS kann nicht sauber geteilt werden.")
+        status("Berechne Anaglyphe...")
+        half = rgb.shape[1] // 2
+        data = make_anaglyph(rgb[:, :half], rgb[:, half:], method, cancel)
+        del rgb
+        data = resize_rgb(data, size.dimensions((half, data.shape[0])))
+        check_cancel(cancel)
+        status("Speichere Bild …")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        fd, name = tempfile.mkstemp(prefix=".anachroma-", suffix=target.suffix, dir=target.parent)
+        os.close(fd)
+        temporary = Path(name)
+        try:
+            write_rgb16(temporary, data, profile or srgb_profile(), gamma)
+            check_cancel(cancel)
+            warning = "" if target.suffix.lower() == ".png" else copy_metadata(source, temporary, cancel)
+            check_cancel(cancel)
+            os.replace(temporary, target)
+            return warning
+        finally:
+            temporary.unlink(missing_ok=True)
     left, right = load_pair(source)
     check_cancel(cancel)
     status("Berechne Anaglyphe...")

@@ -1,5 +1,7 @@
 # Tested development/build inputs (Python 3.12). No external tool binaries.
 numpy==2.3.5
+pypng==0.20220715.0
+tifffile==2026.3.3
 Pillow==12.3.0
 customtkinter==5.2.2
 darkdetect==0.8.0

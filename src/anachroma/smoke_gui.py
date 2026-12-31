@@ -31,6 +31,11 @@ class PackagedSmokeCheck:
             if not all(find_tool(name) for name in ("cielab", "exiftool")):
                 self.failures.append("Packaged CIELab or ExifTool is missing")
                 return True
+            try:
+                self.check_precision()
+            except Exception as exc:
+                self.failures.append(f"16-bit package check failed: {exc}")
+                return True
             source = self.root / "SBS_ä.png"
             image = Image.new("RGB", (32, 12), (70, 120, 180))
             exif = Image.Exif(); exif[315] = "AnaChroma package check"
@@ -62,6 +67,25 @@ class PackagedSmokeCheck:
                         self.failures.append("Packaged CIELab dimensions or ExifTool metadata copy failed")
             return True
         return False
+
+    def check_precision(self):
+        import numpy as np
+        from .export import SizeSpec, export_image, srgb_profile
+        from .high_precision import write_rgb16, read_rgb
+        from .matrices import Method
+        ramp = np.arange(4096, dtype=np.uint16) * 16
+        left = np.stack((ramp, ramp[::-1], ramp // 2), axis=-1)[None]
+        method = Method("identity", "Identity", "identity",
+                        left=((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+        profile = srgb_profile()
+        for source_ext, dest_ext in (("png", "tif"), ("tif", "png")):
+            source = self.root / ("test." + source_ext)
+            out = self.root / ("result." + dest_ext)
+            write_rgb16(source, np.concatenate((left, 65535 - left), axis=1), profile)
+            warning = export_image(source, out, method, SizeSpec())
+            data, out_profile, _ = read_rgb(out)
+            if warning or not np.array_equal(data, left) or out_profile != profile:
+                raise RuntimeError(f"{dest_ext}: unexpected pixel values, ICC profile or metadata: {warning}")
 
     def close(self):
         self.directory.cleanup()

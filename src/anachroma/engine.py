@@ -28,19 +28,20 @@ def make_anaglyph(left: np.ndarray, right: np.ndarray, method: Method,
         raise ValueError("CIELab wird über das externe Programm berechnet.")
     if left.shape != right.shape or left.ndim != 3 or left.shape[2] != 3 or not left.size:
         raise ValueError("Zwei gleich große RGB-Halbbilder werden benötigt.")
-    if left.dtype != np.uint8 or right.dtype != np.uint8:
-        raise TypeError("Die Eingabe muss 8-Bit-RGB sein.")
+    if left.dtype not in (np.uint8, np.uint16) or right.dtype != left.dtype:
+        raise TypeError("Für beide Halbbilder RGB mit gleicher Bittiefe (8 oder 16 Bit) verwenden.")
     if block_rows < 1:
         raise ValueError("Die Streifenhöhe muss positiv sein.")
     check_cancel(cancel)
+    peak = np.float32(np.iinfo(left.dtype).max)
     ml = np.asarray(method.left, dtype=np.float32).T
     mr = np.asarray(method.right, dtype=np.float32).T
     output = np.empty_like(left)
     for start in range(0, left.shape[0], block_rows):
         check_cancel(cancel)
         end = start + block_rows
-        l = left[start:end].astype(np.float32) / np.float32(255.)
-        r = right[start:end].astype(np.float32) / np.float32(255.)
+        l = left[start:end].astype(np.float32) / peak
+        r = right[start:end].astype(np.float32) / peak
         if method.mode == "linear":
             l, r = srgb_to_linear(l), srgb_to_linear(r)
         if method.mode == "iaian7":
@@ -58,5 +59,5 @@ def make_anaglyph(left: np.ndarray, right: np.ndarray, method: Method,
                 mixed = linear_to_srgb(mixed)
             if method.correct_rgb:
                 mixed = np.power(mixed, np.asarray(method.powers, dtype=np.float32))
-        output[start:end] = np.clip(np.rint(mixed * 255.), 0, 255).astype(np.uint8)
+        output[start:end] = np.clip(np.rint(mixed * peak), 0, peak).astype(left.dtype)
     return output

@@ -378,7 +378,9 @@ def test_family_palette_and_rectangular_preview_surround(app):
     assert app.preview_panel.cget("fg_color") == "#000000"
     assert app.preview_panel.cget("corner_radius") == 0
     app.scanning = True; app._state()
-    for box in (app.recursive_box, app.output_checkbox, app.quality_box):
+    assert app.format_menu.cget("state") == "disabled"
+    assert list(app.format_menu.cget("values")) == ["JPEG 90 · 4:4:4", "JPEG 95 · 4:4:4", "PNG · 16 Bit", "TIFF · 16 Bit"]
+    for box in (app.recursive_box, app.output_checkbox):
         assert box.cget("fg_color") == box.cget("hover_color") == "#727272"
     assert_family_palette(app)
     app.scanning = False; app._state()

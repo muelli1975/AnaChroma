@@ -17,7 +17,7 @@ from . import __version__
 from .controls_guide import show_guide
 from .titlebar import install_tk_titlebars
 from .engine import Cancelled
-from .export import SIZE_LABELS, SizeSpec, export_jobs
+from .export import FORMATS, SIZE_LABELS, SizeSpec, export_jobs
 from .export_selection import ExportSelection
 from .inputs import discover
 from .i18n import translate, translate_widgets
@@ -139,7 +139,7 @@ class AnaChromaApp(ctk.CTk):
         self.edge_var = tk.StringVar(value="long")
         self.pixel_var = tk.StringVar(value="2048")
         self.recursive = tk.BooleanVar(value=False)
-        self.quality95 = tk.BooleanVar(value=False)
+        self.output_format = tk.StringVar(value=next(iter(FORMATS)))
         self.default_output = user_dir()/"output"
         self.use_program_output = tk.BooleanVar(value=self.settings.use_program_output)
         self.output_var = tk.StringVar(value=self.settings.output)
@@ -278,8 +278,6 @@ class AnaChromaApp(ctk.CTk):
         self.output_status = ctk.CTkLabel(output, text="", text_color=TEXT,
                                         wraplength=270, justify="left", anchor="w")
         self.output_status.pack(fill="x", padx=ui.INSET, pady=(0, ui.GAP_LABEL))
-        self.quality_box = ui_widgets.CTkCheckBox(output, text="JPEG-Qualität 95 für Druck/Archiv", variable=self.quality95, fg_color=GOLD)
-        self.quality_box.pack(anchor="w", padx=ui.INSET, pady=(ui.GAP_CONTROL, ui.INSET))
         methods = self._section(sidebar, "Anaglyph")
         ctk.CTkLabel(methods, text="Verfahren", anchor="w").pack(fill="x", padx=ui.INSET)
         self.method_menu = ui_widgets.CTkOptionMenu(methods, lines=2, height=46, variable=self.method_var, values=[""],
@@ -303,6 +301,9 @@ class AnaChromaApp(ctk.CTk):
         ctk.CTkLabel(size_row, text="px").pack(side="left", padx=ui.GAP_CONTROL)
         self.size_anchor = ctk.CTkFrame(methods, height=6, fg_color="transparent")
         self.size_anchor.pack(fill="x")
+        ctk.CTkLabel(methods, text="Format", anchor="w").pack(fill="x", padx=ui.INSET)
+        self.format_menu = ui_widgets.CTkOptionMenu(methods, variable=self.output_format, values=list(FORMATS))
+        self.format_menu.pack(fill="x", padx=ui.INSET, pady=(ui.GAP_LABEL, ui.INSET))
         self.sidebar_bottom = ctk.CTkFrame(self.sidebar_container, fg_color=SECONDARY_BG, corner_radius=0)
         self.sidebar_bottom.grid(row=2, column=0, sticky="ew")
         self.sidebar_bottom.grid_columnconfigure(0, weight=1)
@@ -416,7 +417,7 @@ class AnaChromaApp(ctk.CTk):
     def _state(self):
         busy = self.batch_running or self.scanning
         for widget in (self.file_button, self.folder_button, self.recursive_box, self.output_checkbox,
-                       self.size_menu, self.quality_box, self.pixel_entry, self.long_radio, self.short_radio,
+                       self.size_menu, self.format_menu, self.pixel_entry, self.long_radio, self.short_radio,
                        self.language_menu, self.export_button):
             widget.configure(state="disabled" if busy else "normal")
             if isinstance(widget, ctk.CTkCheckBox):
@@ -711,7 +712,8 @@ class AnaChromaApp(ctk.CTk):
             output = self._effective_output()
             if output is None:
                 raise ValueError("Bitte einen Ausgabeordner auswählen.")
-            jobs = export_jobs(self.inputs, files, output, methods)
+            extension, quality = FORMATS[self.output_format.get()]
+            jobs = export_jobs(self.inputs, files, output, methods, extension)
         except (ValueError, OSError) as exc:
             messagebox.showerror(self.t("Verarbeitung"), self.t(str(exc)), parent=self)
             return
@@ -722,7 +724,6 @@ class AnaChromaApp(ctk.CTk):
             self.after_cancel(self.preview_after)
             self.preview_after = None
         cancel = self.batch_cancel = Event()
-        quality = 95 if self.quality95.get() else 90
         self.progress.set(0)
         self.status.configure(text=self.t("Alle Bilder verarbeiten..." if all_images else "Speichere aktuelles Bild..."))
         self._state()

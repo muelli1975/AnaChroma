@@ -11,7 +11,7 @@ def copy_metadata(source: Path, target: Path, cancel: Event | None = None) -> st
     """Return an empty string on success, a non-fatal warning on failure."""
     executable = find_tool("exiftool")
     if executable is None:
-        return "ExifTool nicht gefunden; JPEG wurde ohne Originalmetadaten gespeichert."
+        return "ExifTool nicht gefunden. Das Bild wurde ohne Originalmetadaten gespeichert."
     try:
         with Image.open(target) as image:
             w, h = image.size

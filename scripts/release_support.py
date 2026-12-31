@@ -5,7 +5,7 @@ import shutil
 import subprocess
 
 
-RUNTIME = ("numpy", "Pillow", "customtkinter", "darkdetect", "packaging")
+RUNTIME = ("pypng", "tifffile", "numpy", "Pillow", "customtkinter", "darkdetect", "packaging")
 
 
 def collect_notices(directory, dependencies):
@@ -14,7 +14,7 @@ def collect_notices(directory, dependencies):
         for relative in dist.files or ():
             if "__pycache__" in relative.parts and relative.suffix.lower() in {".pyc", ".pyo"}:
                 continue
-            if any(part.lower().startswith(("license", "copying", "notice", "copyright")) for part in relative.parts):
+            if any(part.lower().startswith(("licence", "license", "copying", "notice", "copyright")) for part in relative.parts):
                 source = Path(dist.locate_file(relative))
                 if source.is_file():
                     target = directory / name / Path(*[part for part in relative.parts if part not in ("..", ".")])
