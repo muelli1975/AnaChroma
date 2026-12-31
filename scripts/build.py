@@ -58,19 +58,8 @@ def main() -> None:
     licenses = portable / "licenses"
     licenses.mkdir(exist_ok=True)
     shutil.copytree(ROOT / "licenses", licenses, dirs_exist_ok=True)
-    # Collect shipped libraries' own license material, including transitive
-    # runtime dependencies. Build-only tools are recorded but not relabeled.
-    runtime = ("numpy", "Pillow", "customtkinter", "darkdetect", "packaging")
-    for name in runtime + ("pyinstaller",):
-        distribution = metadata.distribution(name)
-        for path in distribution.files or ():
-            parts = [part.lower() for part in path.parts]
-            if any(part.startswith(("license", "copying", "notice", "copyright")) for part in parts):
-                source = Path(distribution.locate_file(path))
-                if source.is_file():
-                    destination = licenses / name / Path(*[p for p in path.parts if p not in ("..", ".")])
-                    destination.parent.mkdir(parents=True, exist_ok=True)
-                    shutil.copy2(source, destination)
+    # prepare() collects third-party notices once for all platforms.
+    from release_support import RUNTIME, prepare
     # Python runtime; Tcl/Tk and font license terms are supplied in licenses/.
     for source in (Path(sys.base_prefix) / "LICENSE.txt", Path(sys.base_prefix) / "LICENSE",
                    Path(sys.base_prefix) / "lib" / f"python{sys.version_info.major}.{sys.version_info.minor}" / "LICENSE.txt"):
@@ -82,12 +71,11 @@ def main() -> None:
     except (OSError, subprocess.CalledProcessError):
         commit = "unknown"
     manifest = {"python": sys.version, "platform": sys.platform, "commit": commit,
-                "dependencies": {name: metadata.version(name) for name in runtime + ("pyinstaller", "pyinstaller-hooks-contrib")},
+                "dependencies": {name: metadata.version(name) for name in RUNTIME + ("pyinstaller", "pyinstaller-hooks-contrib")},
                 "external_tools_bundled": {"cielab": True, "exiftool": True},
                 "exiftool": json.loads((ROOT / "tools" / "exiftool-distribution" / "BUILD_INFO.json").read_text()),
                 "cielab": json.loads((native / "BUILD_INFO.json").read_text())}
     (portable / "BUILD_INFO.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    from release_support import prepare
     allowed = {"src", "scripts", "native", "assets", "docs", "tests", "licenses",
                "run_anachroma.py", "pyproject.toml", "requirements-build.txt", "requirements-runtime.txt",
                "README.md", "README_DE.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
