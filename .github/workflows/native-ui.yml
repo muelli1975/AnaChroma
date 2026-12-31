@@ -126,7 +126,7 @@ jobs:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
         repository: muelli1975/StereoFine
-        ref: b583e9e059f7031db8c8ea0db345ce002b96a8d2
+        ref: b3d0e7c9ef0d1bfaf5a1bc587c8c7c71a81f6245
         path: qa-tools
         sparse-checkout: .github/actions/release-desktop
         persist-credentials: false
