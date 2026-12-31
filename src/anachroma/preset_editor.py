@@ -26,7 +26,7 @@ class NumberControl(ctk.CTkFrame):
         self.updating = False
         self.wheel_remainder = 0.
         self.var = tk.StringVar(value=repr(value))
-        self.entry = ctk.CTkEntry(self, width=76 if horizontal else width, height=26, textvariable=self.var, border_color=BORDER)
+        self.entry = ctk.CTkEntry(self, width=76 if horizontal else width, height=28, textvariable=self.var, border_color=BORDER)
         self.minimum_entry_width = 76 if horizontal else width
         self.horizontal = horizontal
         self.control_width = width
