@@ -631,9 +631,18 @@ def test_scrolled_editor_roundtrip(app, language):
                 pytest.fail("Edit command could not be reached by scrolling")
             assert turn > 0 and button.cget("state") == "normal"
             assert button._text_label.winfo_reqwidth() <= button._text_label.winfo_width()
-            button.invoke()
+            # A visible rectangle alone does not prove that the click reaches Edit.
+            cx = button.winfo_rootx() + button.winfo_width() // 2
+            cy = button.winfo_rooty() + button.winfo_height() // 2
+            target = app.winfo_containing(cx, cy)
+            assert target is not None
+            assert target is button or str(target).startswith(str(button) + ".")
+            point = dict(x=cx-target.winfo_rootx(), y=cy-target.winfo_rooty())
+            target.event_generate("<ButtonPress-1>", **point)
+            target.event_generate("<ButtonRelease-1>", **point)
             app.update()
             ed = app.editor
+            assert ed is not None and ed.winfo_viewable()
             cell = ed.controls[0][0][0]
             assert cell.get() == .410023
             cell.var.set("0.327")
