@@ -10,7 +10,7 @@ from PIL import Image, ImageCms, ImageOps
 def read_rgb(path: Path):
     with Image.open(path) as src:
         if src.format in ('AVIF', 'WEBP', 'GIF', 'PNG') and getattr(src, 'n_frames', 1) != 1:
-            raise ValueError('Ein Einzelbild wählen. / Select a still image.')
+            raise ValueError('Ein Einzelbild wählen.')
         orientation = src.getexif().get(274, 1)
         profile = src.info.get('icc_profile')
         gamma = src.info.get('gamma') if 'srgb' not in src.info and not profile else None
