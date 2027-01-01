@@ -19,9 +19,8 @@ def main() -> None:
                  f"--add-data={ROOT / 'assets'}:assets",
                  f"--distpath={ROOT / 'dist'}", f"--workpath={ROOT / 'build'}",
                  f"--specpath={ROOT / 'build'}"]
-    # PyInstaller converts ICO to ICNS for the optional macOS app bundle.
-    icon = ROOT / "assets" / "anachroma.ico"
-    if sys.platform in {"win32", "darwin"} and icon.is_file():
+    if sys.platform in {"win32", "darwin"}:
+        icon = ROOT / ("scripts/macos/anachroma.png" if sys.platform == "darwin" else "assets/anachroma.ico")
         arguments.append(f"--icon={icon}")
     # Some Python distributions keep Tcl/Tk outside the system linker paths.
     # Supplying those libraries explicitly avoids a successful-looking build
