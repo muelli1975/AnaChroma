@@ -117,11 +117,11 @@ def export_image(source: Path, target: Path, method: Method, size: SizeSpec,
             gamma = None
         if gamma and method.mode == "linear":
             raise ValueError("Für dieses lineare Verfahren wird sRGB benötigt.")
-        if rgb.shape[1] % 2:
-            raise ValueError("Bildbreite ist nicht gerade – SBS kann nicht sauber geteilt werden.")
+        if rgb.shape[1] < 2:
+            raise ValueError("Das SBS-Bild ist zu schmal.")
         status("Berechne Anaglyphe...")
         half = rgb.shape[1] // 2
-        data = make_anaglyph(rgb[:, :half], rgb[:, half:], method, cancel)
+        data = make_anaglyph(rgb[:, :half], rgb[:, -half:], method, cancel)
         del rgb
         data = resize_rgb(data, size.dimensions((half, data.shape[0])))
         check_cancel(cancel)

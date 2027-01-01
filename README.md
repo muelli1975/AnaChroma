@@ -17,7 +17,7 @@ AnaChroma converts Full-SBS stereo images into high-quality anaglyphs with autom
 3. Choose the output folder and image size. Under **Output methods**, optionally select several methods for simultaneous export.
 4. Use **Save image** or **Process all**. Folder processing can include subfolders.
 
-JPEG/JPG, PNG, TIFF/TIF, BMP and WebP are supported. Full-SBS places the left and right views side by side in that order, each at full width. EXIF orientation is applied before splitting; the oriented image must have an even width.
+JPEG/JPG, PNG, TIFF/TIF, BMP and WebP are supported. Full-SBS places the left and right views side by side in that order, each at full width. EXIF orientation is applied before splitting. For Full-SBS photos with an odd width, only the center column is omitted. Both views keep their outer edges and have equal widths.
 
 ## Methods and preview
 

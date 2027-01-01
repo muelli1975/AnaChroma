@@ -74,12 +74,10 @@ def load_pair(path: Path, max_edge: int | None = None) -> tuple[np.ndarray, np.n
             source = source.convert('I').point(lambda value: value * (1.0 / 257) + 0.5).convert('L')
         oriented = ImageOps.exif_transpose(source)
         rgb = oriented.convert("RGB")
-        if rgb.width % 2:
-            raise ValueError("Bildbreite ist nicht gerade – SBS kann nicht sauber geteilt werden.")
         if rgb.width < 2:
             raise ValueError("Das SBS-Bild ist zu schmal.")
         half = rgb.width // 2
-        left, right = rgb.crop((0, 0, half, rgb.height)), rgb.crop((half, 0, rgb.width, rgb.height))
+        left, right = rgb.crop((0, 0, half, rgb.height)), rgb.crop((rgb.width - half, 0, rgb.width, rgb.height))
         if max_edge and max(left.size) > max_edge:
             ratio = max_edge / max(left.size)
             size = (max(1, round(left.width*ratio)), max(1, round(left.height*ratio)))

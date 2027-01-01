@@ -40,8 +40,14 @@ def test_orientation_and_odd_width(tmp_path):
     im.save(path,exif=exif)
     l,r=load_pair(path)
     assert l.shape == r.shape == (6,2,3)
-    with pytest.raises(ValueError,match="nicht gerade"):
-        load_pair(image(tmp_path/"odd.png",(7,4)))
+    odd = tmp_path / "odd.png"
+    pixels = np.arange(7 * 4 * 3, dtype=np.uint8).reshape(4, 7, 3)
+    Image.fromarray(pixels).save(odd)
+    left, right = load_pair(odd)
+    np.testing.assert_array_equal(left, pixels[:, :3])
+    np.testing.assert_array_equal(right, pixels[:, -3:])
+    with pytest.raises(ValueError, match="zu schmal"):
+        load_pair(image(tmp_path/"narrow.png",(1,4)))
     alpha=tmp_path/"alpha.png"
     Image.new("RGBA",(4,2),(12,34,56,0)).save(alpha)
     assert tuple(load_pair(alpha)[0][0,0]) == (12,34,56)

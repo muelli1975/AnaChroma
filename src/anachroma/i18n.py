@@ -79,7 +79,6 @@ EN = {
         "Suffix: lowercase letters, digits and underscores; start with a letter.",
     "Matrixwerte müssen endlich und in Float32 berechenbar sein.": "Matrix values must be finite and computable in Float32.",
     "Kanalpotenzen müssen positiv und endlich sein.": "Channel powers must be positive and finite.",
-    "Bildbreite ist nicht gerade – SBS kann nicht sauber geteilt werden.": "Image width is odd – SBS cannot be split evenly.",
     "Keine unterstützten Bilder gefunden.": "No supported images found.",
     "Der Eingabeordner existiert nicht.": "The input folder does not exist.",
     "SBS-Bild wählen": "Choose SBS image", "SBS-Bildordner auswählen": "Choose SBS image folder",

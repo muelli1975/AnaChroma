@@ -44,3 +44,17 @@ def test_cielab_preflight(tmp_path):
     with pytest.raises(ValueError, match='CIELab'):
         export_jobs(InputList((src,), tmp_path, False), (src,), tmp_path,
                     tuple(BUILTINS), '.tif')
+
+
+@pytest.mark.parametrize('width', [512, 513, 515])
+def test_full_sbs_outer_columns_in_high_precision(tmp_path, width):
+    pixels = np.arange(4 * width * 3, dtype=np.uint16).reshape(4, width, 3)
+    source, output = tmp_path / 'input.png', tmp_path / 'anaglyph.png'
+    write_rgb16(source, pixels, srgb_profile())
+    matrix = replace(BUILTINS[0], left=((1,0,0),(0,0,0),(0,0,0)),
+                     right=((0,0,0),(0,1,0),(0,0,1)), mode='srgb', correct_rgb=False)
+    export_image(source, output, matrix, SizeSpec())
+    result = read_rgb(output)[0]
+    half = width // 2
+    np.testing.assert_array_equal(result[:, :, 0], pixels[:, :half, 0])
+    np.testing.assert_array_equal(result[:, :, 1:], pixels[:, -half:, 1:])
