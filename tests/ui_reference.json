@@ -12,5 +12,68 @@
     0.672
   ],
   "mode": "probe",
-  "workflow_commit": "94833c059997f1e1816f1b4dcf91c157a1e9cda6"
+  "workflow_commit": "94833c059997f1e1816f1b4dcf91c157a1e9cda6",
+  "regular_timing_run": {
+    "commit": "8a1e2729873787cdfe8bcf456c47c59433eaaa85",
+    "archive_sha256": "287632a0c4eb9bf47fd66573eb074941f6dfde27cfc7a6c3ca123bb6b4f75606",
+    "exe_sha256": "0c2a31144f6607a1cb0bd7c5636ae141ea38d079f4959c7f2ebde2f61938b6ae",
+    "first": 0.75,
+    "workflow_job": "https://github.com/muelli1975/AnaChroma/actions/runs/53194854717/job/164728394252"
+  },
+  "medians": {
+    "AnaChroma/1.2/Windows_x64/regular/normal/144-96-120/144/0": {
+      "seconds": 0.61,
+      "samples": [
+        0.61,
+        0.61,
+        0.594
+      ],
+      "evidence": "https://github.com/muelli1975/AnaChroma/actions/runs/53194854717/job/164728394252"
+    },
+    "AnaChroma/1.2/Windows_x64/regular/normal/144-96-120/144/1": {
+      "seconds": 0.593,
+      "samples": [
+        0.594,
+        0.578,
+        0.593
+      ],
+      "evidence": "https://github.com/muelli1975/AnaChroma/actions/runs/53194854717/job/164728394252"
+    },
+    "AnaChroma/1.2/Windows_x64/regular/normal/144-96-120/96/0": {
+      "seconds": 0.594,
+      "samples": [
+        0.594,
+        0.594,
+        0.594
+      ],
+      "evidence": "https://github.com/muelli1975/AnaChroma/actions/runs/53194854717/job/164728394252"
+    },
+    "AnaChroma/1.2/Windows_x64/regular/normal/144-96-120/96/1": {
+      "seconds": 0.562,
+      "samples": [
+        0.562,
+        0.562,
+        0.593
+      ],
+      "evidence": "https://github.com/muelli1975/AnaChroma/actions/runs/53194854717/job/164728394252"
+    },
+    "AnaChroma/1.2/Windows_x64/regular/normal/144-96-120/120/0": {
+      "seconds": 0.578,
+      "samples": [
+        0.578,
+        0.594,
+        0.578
+      ],
+      "evidence": "https://github.com/muelli1975/AnaChroma/actions/runs/53194854717/job/164728394252"
+    },
+    "AnaChroma/1.2/Windows_x64/regular/normal/144-96-120/120/1": {
+      "seconds": 0.593,
+      "samples": [
+        0.625,
+        0.578,
+        0.593
+      ],
+      "evidence": "https://github.com/muelli1975/AnaChroma/actions/runs/53194854717/job/164728394252"
+    }
+  }
 }
