@@ -134,7 +134,7 @@ class StandardTests(unittest.TestCase):
                          (60, -799))
 
     def test_pinned_adapters(self):
-        for name, digest in {'ui_sidebar.py': '81e351477d53bed23dc7c1379a61d05b2541f48256c5de4b902b26dec760babc', 'ui_standard.py': 'c7971d6cfe4bccbf42668bbcb80ffe77f5c04afcb68902fb7ab5f2a4d7098c6e', 'ui_ctk.py': 'aecd4254cf394c8b99af29a714f87434bea1265cf8d0f34e8b8b2e87a9e70311'}.items():
+        for name, digest in {'ui_sidebar.py': '81e351477d53bed23dc7c1379a61d05b2541f48256c5de4b902b26dec760babc', 'ui_standard.py': 'ab3eb7052070fd6267fcd6b41846966e39e6bbaae619996fd5799e069b36f0f9', 'ui_ctk.py': '7b3cb8ee2261a7425a456e9ebc0608b06e098ea91da88754ddfd58a56e59e0ae'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 

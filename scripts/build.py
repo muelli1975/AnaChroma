@@ -79,7 +79,7 @@ def main() -> None:
     allowed = {"src", "scripts", "native", "assets", "docs", "tests", "licenses",
                "run_anachroma.py", "pyproject.toml", "requirements-build.txt", "requirements-runtime.txt",
                "README.md", "README_DE.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
-               "DESIGN_STANDARD_STEREOTOOLS.txt", "AGENTS.md"}
+               "GUI_STANDARD.md", "AGENTS.md"}
     prepare(ROOT, portable, allowed)
     from portable_layout import install
     install(portable)

@@ -2,7 +2,7 @@
 
 Stand: 9. Oktober 2026. Diese Spezifikation hält die Projektbibel und die anschließend bestätigten Abgleiche mit den aktuellen GitHub-Ständen fest. Sie beschreibt den implementierten Funktionsumfang für Version 1.0. Der tatsächliche Prüfstand einschließlich der noch ausstehenden Plattformpakete steht in [VALIDATION.md](VALIDATION.md).
 
-Der gemeinsame [Gestaltungs- und Bedienstandard](../DESIGN_STANDARD_STEREOTOOLS.txt), Version 1.2 vom 9. Oktober 2026, ist für Farben, Beschriftungen, Vorschauen, Ausgabeanzeige und Original-Assets verbindlich. Er enthält ausdrücklich gekennzeichnete Projektbesonderheiten. Mehrfachausgabe, vereinbarte Shortcuts und die einheitliche Anzeigegröße der CIELab-Vorschau sind implementiert und lokal geprüft; native Plattformpakete werden separat geprüft.
+Der gemeinsame [Gestaltungs- und Bedienstandard](../GUI_STANDARD.md) (Fassung 0.11) ist für Farben, Beschriftungen, Vorschauen, Ausgabeanzeige und Original-Assets verbindlich. Er enthält ausdrücklich gekennzeichnete Projektbesonderheiten. Mehrfachausgabe, vereinbarte Shortcuts und die einheitliche Anzeigegröße der CIELab-Vorschau sind implementiert und lokal geprüft; native Plattformpakete werden separat geprüft.
 
 ## Name, Zweck und Grundhaltung
 

@@ -169,6 +169,7 @@ class AnaChromaApp(ctk.CTk):
             self.update_idletasks()
         if self.tk.call("info", "commands", str(self)):
             self.update_idletasks()
+            ui.fit_initial_position(self)
             self.attributes("-alpha", 1.0)
     def t(self, text):
         return translate(text, self.language)
