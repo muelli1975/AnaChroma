@@ -241,6 +241,7 @@ class PresetEditor(AppWindow):
             self.after_cancel(self.number_fit_after)
         self.update_idletasks()
         self._fit_number_fields()
+        ui.place_dialog(self, 'preset_editor')
         self.finish_opening()
         self.lift()
 

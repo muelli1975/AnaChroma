@@ -44,6 +44,7 @@ class ExportSelection(AppWindow):
         cancel.pack(side="right", padx=ui.HALF_CONTROL)
         self.bind("<Escape>", lambda event: self.cancel())
         self._state()
+        ui.place_dialog(self, 'export_selection')
         self.finish_opening()
         self.grab_set()
 
