@@ -325,7 +325,7 @@ def test_preview_navigation_and_preset_roundtrip(app,tmp_path):
 def test_corrupt_preset_file_is_not_replaced(tmp_path,monkeypatch):
     from anachroma import gui
     from anachroma.matrices import BUILTINS
-    path=tmp_path/"presets.json";path.write_text("broken")
+    path=tmp_path/"presets"/"presets.json";path.parent.mkdir(exist_ok=True);path.write_text("broken")
     monkeypatch.setattr(gui,"user_dir",lambda:tmp_path)
     monkeypatch.setattr(gui.messagebox,"showwarning",lambda *a,**k:None)
     root=gui.AnaChromaApp()

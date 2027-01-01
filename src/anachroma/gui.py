@@ -124,7 +124,7 @@ class AnaChromaApp(ctk.CTk):
         self.current_method_id = BUILTINS[0].id
         self.draft = None
         self.settings_path = user_dir()/"settings.json"
-        self.presets_path = user_dir()/"presets.json"
+        self.presets_path = user_dir()/"presets"/"presets.json"
         self.settings = load_settings(self.settings_path)
         self.language = self.settings.language
         self.presets_error = ""

@@ -18,6 +18,9 @@ def resource_dir() -> Path:
 def user_dir() -> Path:
     # Portable first; installed/read-only builds fall back to user configuration.
     root = app_dir()
+    if (sys.platform == "darwin" and root.name == "MacOS" and
+            root.parent.name == "Contents" and root.parents[1].suffix == ".app"):
+        root = root.parents[2]
     if os.access(root, os.W_OK):
         return root
     if sys.platform == "win32":

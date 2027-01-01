@@ -182,7 +182,7 @@ jobs:
         shasum -a 256 -c evidence/archive.sha256
         exit "$failed"
     - uses: actions/upload-artifact@v4
-      if: always() && hashFiles('evidence/source.txt') != ''
+      if: (always() && hashFiles('evidence/source.txt') != '') && contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: AnaChroma-${{ matrix.label }}-Desktop
         path: evidence/

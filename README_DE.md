@@ -1,5 +1,7 @@
 # AnaChroma 1.1
 
+[Bedienungsanleitung](docs/portable/README_DE.md)
+
 [Downloads und SHA-256](https://github.com/muelli1975/AnaChroma/releases/tag/v1.1) · [English](README.md)
 
 **Hochwertige Anaglyphen aus SBS-Bildern**
@@ -48,7 +50,7 @@ ExifTool übernimmt Metadaten ohne Original-Previews, Thumbnails und Orientation
 
 Das vollständige [Release-Paket](https://github.com/muelli1975/AnaChroma/releases) entpacken und AnaChroma starten. Die mitgelieferten Programmdateien und Tools zusammenhalten. Windows enthält die benötigten Laufzeitkomponenten; Linux/macOS brauchen für Quellcodebetrieb Tcl/Tk und für ExifTool System-Perl. macOS-Builds sind ad-hoc signiert und nicht notarisiert.
 
-Einstellungen und eigene Verfahren bleiben lokal in `settings.json` und `presets.json` neben dem Programm. Bei Schreibschutz wird auf den Benutzer-Konfigurationsordner ausgewichen. Sprache, Dialogordner und Ausgabemodus werden gemerkt. Bearbeitungswerte starten mit Standards: 2048 Pixel lange Seite, Unterordneroption aus.
+Einstellungen und eigene Verfahren bleiben lokal in `settings.json` und `presets/presets.json` neben dem Programm. Bei Schreibschutz wird auf den Benutzer-Konfigurationsordner ausgewichen. Sprache, Dialogordner und Ausgabemodus werden gemerkt. Bearbeitungswerte starten mit Standards: 2048 Pixel lange Seite, Unterordneroption aus.
 
 Der Kern verwendet Python, Pillow und NumPy mit CustomTkinter. CIELab und ExifTool werden als separate Tools mit Lizenzen und zugehörigen Quellen gebündelt. Release-Pakete enthalten den passenden Programmquellstand unter `source`. Build-Details: [BUILD.md](docs/BUILD.md).
 

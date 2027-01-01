@@ -52,7 +52,7 @@ def main() -> None:
     mac_resources = ROOT / "dist" / "AnaChroma.app" / "Contents" / "Resources"
     if sys.platform == "darwin" and mac_resources.is_dir():
         shutil.copytree(ROOT / "tools", mac_resources / "tools", dirs_exist_ok=True)
-    for filename in ("README.md", "README_DE.md", "LICENSE", "THIRD_PARTY_NOTICES.md", "docs/releases/1.1.md"):
+    for filename in ("THIRD_PARTY_NOTICES.md",):
         (portable / filename).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / filename, portable / filename)
     licenses = portable / "licenses"
@@ -81,6 +81,8 @@ def main() -> None:
                "README.md", "README_DE.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
                "DESIGN_STANDARD_STEREOTOOLS.txt", "AGENTS.md"}
     prepare(ROOT, portable, allowed)
+    from portable_layout import install
+    install(portable)
     if sys.platform == "darwin":
         bundle = ROOT / "dist" / "AnaChroma.app"
         subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(bundle)], check=True)
