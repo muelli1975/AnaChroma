@@ -33,7 +33,7 @@ Python, Pillow und NumPy bilden den Kern. CustomTkinter übernimmt die Oberfläc
 Normaler Exportablauf:
 
 1. Bild laden und EXIF-Orientation anwenden.
-2. Nach RGB konvertieren und auf gerade SBS-Breite prüfen.
+2. Nach RGB konvertieren. Version 1.0 verlangte eine gerade Breite. Ab 1.2 entfällt bei ungerader Breite nur die mittlere Pixelspalte.
 3. SBS in zwei gleich große Ansichten teilen.
 4. Verfahren mit seiner jeweiligen Transfer-, Matrix-, Clipping- und Korrekturlogik anwenden.
 5. Fertige Anaglyphe auf die gewählte Ausgabegröße skalieren.
@@ -188,7 +188,7 @@ Das bereitgestellte Icon ist eingebunden; die unveränderte `ready.wav` ist für
 
 Keine Stereojustage, Links/Rechts-Paarerkennung, MPO-Aufteilung, Scheinfensterkorrektur, Deviation-/Tiefenanalyse, Tiefenkarten, 2D-zu-3D-Konvertierung, Thumbnail-Galerie, komplexes ICC-Farbmanagement, PNG-16/TIFF-16-Ausgabe oder Videoverarbeitung. Kein FFmpeg als Standardengine, keine Cloud-, Account- oder Web-Funktionen. Der vereinfachte Editor für eigene Matrixverfahren ist inzwischen ausdrücklich Teil von v1; eine gesonderte Ghosting-Kompensation bleibt eine Prüffrage.
 
-Alpha wird verworfen und RGB verwendet; keine zusätzliche Alpha-Mischung. Bei Full-SBS-Fotos mit ungerader Breite entfällt nur die mittlere Pixelspalte. Beide Halbbilder bleiben gleich breit, die Außenkanten bleiben erhalten. Für v1 wird sRGB vorausgesetzt. Der Export erhält ein erzeugtes sRGB-Profil. Alte ICC-Profile, ColorSpace, Orientation, MPF und eingebettete Vorschauen werden beim Metadatenkopieren ausgeschlossen; EXIF-Bildmaße und sRGB-ColorSpace werden für die fertige Datei gesetzt.
+Alpha wird verworfen und RGB verwendet; keine zusätzliche Alpha-Mischung. Version 1.0 lehnte ungerade SBS-Breiten ab. Ab 1.2 verwenden Vorschau und Export jeweils gleich viele Spalten vom linken und rechten Außenrand. Für v1 wird sRGB vorausgesetzt. Der Export erhält ein erzeugtes sRGB-Profil. Alte ICC-Profile, ColorSpace, Orientation, MPF und eingebettete Vorschauen werden beim Metadatenkopieren ausgeschlossen; EXIF-Bildmaße und sRGB-ColorSpace werden für die fertige Datei gesetzt.
 
 Für TransCora separat vormerken: Bei Anaglyph-Video 4:4:4 ernst nehmen, eingeschränkte Browser-/Hardware-Kompatibilität berücksichtigen und höhere Farbtiefe nur bei nachgewiesenem Workflow-Nutzen ergänzen.
 
