@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
         persist-credentials: false
     - name: Fetch desktop proof from the specified native run
@@ -33,7 +33,7 @@ jobs:
         gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" > frames.zip
         echo "$digest  frames.zip" | sha256sum --check
         python3 -m zipfile -e frames.zip frames
-    - uses: actions/setup-python@v5
+    - uses: actions/setup-python@v6
       with:
         python-version: 3.12.10
     - run: python -m pip install pillow==11.3.0 numpy==2.4.1
@@ -46,7 +46,7 @@ jobs:
       actions: read
     timeout-minutes: 5
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
         repository: muelli1975/StereoFine
         ref: c4e3b4ad4245963fecf26b3392512affc74fae66
@@ -66,10 +66,10 @@ jobs:
       matrix: ${{ fromJSON(contains(github.event.head_commit.message, '[macs-check]') && '{"include":[{"os":"macos-26","label":"macOS_AppleSilicon"},{"os":"macos-15-intel","label":"macOS_Intel"}]}' || contains(github.event.head_commit.message, '[apple-check]') && '{"include":[{"os":"macos-26","label":"macOS_AppleSilicon"}]}' || '{"include":[{"os":"ubuntu-24.04","label":"Linux_x64"},{"os":"macos-15","label":"macOS_AppleSilicon"},{"os":"macos-15-intel","label":"macOS_Intel"}]}') }}
     runs-on: ${{ matrix.os }}
     steps:
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
         persist-credentials: false
-    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+    - uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405
       with:
         python-version: '3.12'
     - name: Install pinned build dependencies
@@ -115,6 +115,13 @@ jobs:
           fi
           test "$(uname -m)" = "$arch"
           codesign --verify --deep --strict "$app/AnaChroma.app"
+          icon_bundle="$app/AnaChroma.app"
+          icon_name=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIconFile" "$icon_bundle/Contents/Info.plist")
+          [[ "$icon_name" == *.icns ]] || icon_name="$icon_name.icns"
+          icon_file="$icon_bundle/Contents/Resources/$icon_name"
+          test -s "$icon_file"
+          test "$(head -c 4 "$icon_file")" = icns
+          echo "Verified bundle icon $icon_name"
           lipo "$app/tools/cielab/cielab" -verify_arch "$arch"
           for binary in "$app/AnaChroma" "$app/AnaChroma.app/Contents/MacOS/AnaChroma"; do
             lipo "$binary" -verify_arch "$arch"
@@ -123,7 +130,7 @@ jobs:
           done
         fi
         python "$GITHUB_WORKSPACE/scripts/smoke_cielab.py" "$app/tools/cielab"
-    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+    - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
         repository: muelli1975/StereoFine
         ref: b3d0e7c9ef0d1bfaf5a1bc587c8c7c71a81f6245
@@ -181,7 +188,7 @@ jobs:
         done
         shasum -a 256 -c evidence/archive.sha256
         exit "$failed"
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v6
       if: (always() && hashFiles('evidence/source.txt') != '') && contains(github.event.head_commit.message, '[structure-test]') == false
       with:
         name: AnaChroma-${{ matrix.label }}-Desktop
