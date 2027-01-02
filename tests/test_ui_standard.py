@@ -31,6 +31,8 @@ class StandardTests(unittest.TestCase):
         sys.path.insert(0, str(ADAPTER.parent))
         try:
             navigation = import_module(ADAPTER.name + ".radio_navigation")
+            controls = import_module(ADAPTER.name + ".ui_ctk")
+            self.ui.install(root)
         finally:
             sys.path.pop(0)
         tk = self.tk
@@ -40,7 +42,7 @@ class StandardTests(unittest.TestCase):
         before.pack()
         buttons = []
         for value in "abc":
-            b = ctk.CTkRadioButton(root, variable=var, value=value,
+            b = controls.CTkRadioButton(root, variable=var, value=value,
                                    command=lambda: changes.append(var.get()))
             b.pack()
             buttons.append(b)
@@ -54,7 +56,9 @@ class StandardTests(unittest.TestCase):
         self.assertIs(before.tk_focusNext(), buttons[1])
         self.assertIs(after.tk_focusPrev(), buttons[1])
         self.assertIs(buttons[1].tk_focusNext(), after)
-        tk.Misc.focus_force(buttons[1])
+        before.focus_force()
+        root.update()
+        before.event_generate("<Tab>")
         root.update()
 
         def key(symbol, state=0):
@@ -134,7 +138,7 @@ class StandardTests(unittest.TestCase):
                          (60, -799))
 
     def test_pinned_adapters(self):
-        for name, digest in {'ui_sidebar.py': '81e351477d53bed23dc7c1379a61d05b2541f48256c5de4b902b26dec760babc', 'ui_standard.py': 'ab3eb7052070fd6267fcd6b41846966e39e6bbaae619996fd5799e069b36f0f9', 'ui_ctk.py': '7b3cb8ee2261a7425a456e9ebc0608b06e098ea91da88754ddfd58a56e59e0ae'}.items():
+        for name, digest in {'ui_sidebar.py': '81e351477d53bed23dc7c1379a61d05b2541f48256c5de4b902b26dec760babc', 'ui_standard.py': 'f70dd4194a061067a22ddd93d7fa522086ee730b564b1f834b1a98712a30069a', 'ui_ctk.py': 'd610cf69b5b6a48013f7d69e5fa892c68467c4a59443eaca8dbdd52d39e923e1'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -410,7 +414,7 @@ class StandardTests(unittest.TestCase):
             self.assertEqual(before, (button.winfo_reqwidth(), button.winfo_reqheight()))
             name = button.cget("style")
             self.assertEqual(style.layout(name)[0][0], "Standard04.normal")
-            self.assertEqual(button.bindtags()[0], "Standard04Keys")
+            self.assertEqual(button.bindtags()[:2], ("DesktopNavigation", "Standard04Keys"))
             self.assertEqual(button.bindtags().count("Standard04Keys"), 1)
             self.assertEqual(name, "DialogAction.TButton")
             self.assertNotIn("DialogAction.border", style.element_names())
@@ -575,6 +579,21 @@ class StandardTests(unittest.TestCase):
         self.assertEqual(check.cget("checkbox_height"), 24)
         self.assertIs(first.tk_focusNext(), check)
         self.assertIs(check.tk_focusPrev(), first)
+        self.assertFalse(first._canvas.itemcget("standard04", "dash"))
+        first.event_generate("<Tab>")
+        root.update()
+        self.assertIs(root.focus_get(), check)
+        check.event_generate("<Shift-Tab>")
+        root.update()
+        self.assertIs(root.focus_get(), first)
+        self.assertTrue(first._canvas.itemcget("standard04", "dash"))
+        root.event_generate("<ButtonPress-1>")
+        root.update()
+        self.assertFalse(first._canvas.itemcget("standard04", "dash"))
+        first.event_generate("<Tab>")
+        root.update()
+        check.event_generate("<Shift-Tab>")
+        root.update()
         self.assertTrue(first._canvas.itemcget("standard04", "dash"))
         first._canvas.event_generate("<Enter>")
         root.update()
