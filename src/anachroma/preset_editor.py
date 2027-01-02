@@ -27,7 +27,7 @@ class NumberControl(ctk.CTkFrame):
         self.updating = False
         self.wheel_remainder = 0.
         self.var = tk.StringVar(value=repr(value))
-        self.entry = ctk.CTkEntry(self, width=76 if horizontal else width, height=28, textvariable=self.var, border_color=BORDER)
+        self.entry = ui_widgets.CTkEntry(self, width=76 if horizontal else width, height=28, textvariable=self.var, border_color=BORDER)
         self.minimum_entry_width = 76 if horizontal else width
         self.horizontal = horizontal
         self.control_width = width
@@ -174,7 +174,7 @@ class PresetEditor(AppWindow):
         self.suffix = tk.StringVar(value=self.base.suffix)
         for row, label, variable in ((0, "Name", self.name), (1, "Dateinamenssuffix", self.suffix)):
             ctk.CTkLabel(identity, text=label).grid(row=row, column=0, padx=(0, ui.GAP_CONTROL), sticky="w")
-            ctk.CTkEntry(identity, textvariable=variable).grid(row=row, column=1, sticky="ew", pady=ui.HALF_CONTROL)
+            ui_widgets.CTkEntry(identity, textvariable=variable).grid(row=row, column=1, sticky="ew", pady=ui.HALF_CONTROL)
         self.templates = {m.name: m for m in BUILTINS if m.editable}
         ctk.CTkLabel(identity, text="Vorlage").grid(row=2, column=0, sticky="w")
         self.template = ui_widgets.CTkOptionMenu(identity, values=list(self.templates), command=self._template)

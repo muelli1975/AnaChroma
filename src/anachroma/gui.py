@@ -33,36 +33,6 @@ from .worker import PreviewWorker, run_jobs
 
 
 
-def _bind_entry_focus(root):
-    # CTk draws its own border around the native Entry. Restore the exact
-    # per-field style on exit, including the original corner geometry.
-    def enter(event):
-        field = event.widget.master
-        if not isinstance(field, (ctk.CTkEntry, ctk.CTkComboBox)):
-            return
-        if field.cget('state') == 'disabled' or hasattr(field, '_focus_edge'):
-            return
-        ui_widgets.reveal(field)
-        field._focus_edge = (field.cget('border_color'), field.cget('border_width'))
-        # CTkEntry recalculates the native text area's vertical padding
-        # from the border width. Only the painted focus edge should change.
-        entry = event.widget
-        padding = entry.grid_info()['pady'] if isinstance(field, ctk.CTkEntry) else None
-        field.configure(border_color='#c6a95e', border_width=1)
-        if padding is not None:
-            entry.grid_configure(pady=padding)
-
-    def leave(event):
-        field = event.widget.master
-        if hasattr(field, '_focus_edge'):
-            color, width = field._focus_edge
-            del field._focus_edge
-            field.configure(border_color=color, border_width=width)
-
-    root.bind_class('Entry', '<FocusIn>', enter, add='+')
-    root.bind_class('Entry', '<FocusOut>', leave, add='+')
-
-
 class AnaChromaApp(ctk.CTk):
     def _set_scaling(self, new_widget_scaling, new_window_scaling):
         previous = self._get_window_scaling()
@@ -76,7 +46,6 @@ class AnaChromaApp(ctk.CTk):
         super().__init__()
         ui.install(self, ctk_theme=ctk.ThemeManager.theme)
         ui_sidebar.install(self)
-        _bind_entry_focus(self)
         self.withdraw()
         if sys.platform.startswith("linux"):
             self.update_idletasks()
@@ -299,7 +268,7 @@ class AnaChromaApp(ctk.CTk):
         bind_radio_group((self.long_radio, self.short_radio), self.edge_var)
         size_row = ctk.CTkFrame(self.custom_size, fg_color="transparent")
         size_row.pack(fill="x", pady=ui.HALF_CONTROL)
-        self.pixel_entry = ctk.CTkEntry(size_row, textvariable=self.pixel_var, width=125)
+        self.pixel_entry = ui_widgets.CTkEntry(size_row, textvariable=self.pixel_var, width=125)
         self.pixel_entry.pack(side="left")
         ctk.CTkLabel(size_row, text="px").pack(side="left", padx=ui.GAP_CONTROL)
         self.size_anchor = ctk.CTkFrame(methods, height=6, fg_color="transparent")
