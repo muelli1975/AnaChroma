@@ -75,17 +75,14 @@ def main() -> None:
                 "exiftool": json.loads((ROOT / "tools" / "exiftool-distribution" / "BUILD_INFO.json").read_text()),
                 "cielab": json.loads((native / "BUILD_INFO.json").read_text())}
     (portable / "BUILD_INFO.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    allowed = {"src", "scripts", "native", "assets", "docs", "tests", "licenses",
-               "run_anachroma.py", "pyproject.toml", "requirements-build.txt", "requirements-runtime.txt",
-               "README.md", "README_DE.md", "LICENSE", "THIRD_PARTY_NOTICES.md",
-               "GUI_STANDARD.md", "AGENTS.md"}
-    prepare(ROOT, portable, allowed)
+    prepare(ROOT, portable)
     from portable_layout import install
-    install(portable)
     if sys.platform == "darwin":
         bundle = ROOT / "dist" / "AnaChroma.app"
         subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(bundle)], check=True)
         subprocess.run(["codesign", "--verify", "--deep", "--strict", str(bundle)], check=True)
+        subprocess.run(["ditto", str(bundle), str(portable / bundle.name)], check=True)
+    install(portable)
     print(f"Portable build: {portable}")
 
 
