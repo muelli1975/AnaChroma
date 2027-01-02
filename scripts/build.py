@@ -19,6 +19,9 @@ def main() -> None:
                  f"--add-data={ROOT / 'assets'}:assets",
                  f"--distpath={ROOT / 'dist'}", f"--workpath={ROOT / 'build'}",
                  f"--specpath={ROOT / 'build'}"]
+    if sys.platform == "win32":
+        # Tk renders the fonts. Pillow is used only for the bitmap controls.
+        arguments.append("--exclude-module=PIL._imagingft")
     if sys.platform in {"win32", "darwin"}:
         icon = ROOT / ("scripts/macos/anachroma.png" if sys.platform == "darwin" else "assets/anachroma.ico")
         arguments.append(f"--icon={icon}")
