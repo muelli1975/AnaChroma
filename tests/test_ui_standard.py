@@ -186,7 +186,7 @@ class StandardTests(unittest.TestCase):
             check(self.ui.EDGE)
 
     def test_pinned_adapters(self):
-        for name, digest in {'ui_sidebar.py': '81e351477d53bed23dc7c1379a61d05b2541f48256c5de4b902b26dec760babc', 'ui_standard.py': '7c35fb4caebd57d52b0865f9b1c3ef499d544ecae37b010b3f8cdf82bffd8b5b', 'ui_ctk.py': '32a507b72fd178a4a7f88b338f7fef1902460673fa69fb4325387234048a5bbd'}.items():
+        for name, digest in {'ui_sidebar.py': '81e351477d53bed23dc7c1379a61d05b2541f48256c5de4b902b26dec760babc', 'ui_standard.py': '085ad657cc9ffccc11a06e4f4af872efc33401c5051c12adf4591c6847c8f5a8', 'ui_ctk.py': '84a9f79191bd013409fede027a3c3b9d89f248a5871b309ef39483d976827ec4'}.items():
             data = (ADAPTER / name).read_bytes().replace(b"\r\n", b"\n")
             self.assertEqual(sha256(data).hexdigest(), digest, name)
 
@@ -512,6 +512,34 @@ class StandardTests(unittest.TestCase):
                 button.event_generate("<KeyRelease-%s>" % key)
                 root.update()
                 self.assertEqual(len(hits) - count, int(not disabled))
+
+    def test_rendered_choice_edges(self):
+        import sys
+        if __package__:
+            from .choice_edges import run
+        else:
+            from choice_edges import run
+        if sys.platform == "darwin":
+            self.skipTest("Native Aqua menus and screen recording permissions")
+        try:
+            import customtkinter as ctk
+        except ImportError as exc:
+            self.skipTest(str(exc))
+        if not hasattr(ctk, "set_widget_scaling"):
+            self.skipTest("Logic-only test double")
+        try:
+            root = ctk.CTk()
+        except self.tk.TclError as exc:
+            self.skipTest(str(exc))
+        self.addCleanup(self.close_ctk, root)
+        self.addCleanup(ctk.set_widget_scaling, 1)
+        errors = []
+        root.report_callback_exception = lambda *args: errors.append(args)
+        self.addCleanup(self.assertEqual, errors, [])
+        paths = sys.path[:]
+        self.addCleanup(sys.path.__setitem__, slice(None), paths)
+        sys.path[:0] = [str(ROOT / "src"), str(ADAPTER)]
+        run(self, root, "anachroma")
 
     def test_menu_edges_on_both_levels(self):
         self.assertEqual(self.ui.MENU_EDGE, "#555555")
